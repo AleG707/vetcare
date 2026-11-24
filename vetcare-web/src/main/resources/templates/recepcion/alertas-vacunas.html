@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Alertas de Vacunación</title>
+</head>
+<body>
+<div layout:fragment="contenido">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0"><i class="bi bi-bell text-warning me-2"></i>Alertas de Vacunas Próximas o Vencidas (HU-038 / RN-01)</h4>
+        <form method="get" th:action="@{/recepcion/alertas-vacunas}" class="d-flex gap-2 align-items-center">
+            <label class="small text-muted">Ventana (días):</label>
+            <input type="number" name="dias" th:value="${dias}" min="1" max="90" class="form-control form-control-sm" style="width: 80px;">
+            <button type="submit" class="btn btn-sm btn-vc-primary">Actualizar</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Mascota</th>
+                    <th>Propietario</th>
+                    <th>Teléfono Contacto</th>
+                    <th>Vacuna</th>
+                    <th>Dosis Anterior</th>
+                    <th>Próxima Dosis</th>
+                    <th>Días Restantes</th>
+                    <th>Estado Alerta</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="a : ${alertas}">
+                    <td class="fw-bold" th:text="${a.mascotaNombre + ' (' + a.mascotaCodigo + ')'}">Max</td>
+                    <td th:text="${a.propietarioNombre}">María Gómez</td>
+                    <td class="fw-semibold text-primary" th:text="${a.propietarioTelefono}">3001234567</td>
+                    <td th:text="${a.vacuna}"> Séxtuple Canina</td>
+                    <td th:text="${'Dosis #' + a.dosisAnterior}">Dosis #1</td>
+                    <td class="fw-semibold" th:text="${a.proximaDosis}">2026-11-10</td>
+                    <td th:text="${a.diasRestantes + ' días'}">5 días</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${a.estadoAlerta == 'VENCIDA' ? 'text-bg-danger' : 'text-bg-warning'}"
+                              th:text="${a.estadoAlerta}">PROXIMA</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(alertas)}">
+                    <td colspan="8" class="text-center text-muted py-4">No hay vacunas próximas a vencer o vencidas en este período.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

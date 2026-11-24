@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title layout:title-pattern="$CONTENT_TITLE - VetCare">VetCare Clínica Veterinaria</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link th:href="@{/css/vetcare.css}" rel="stylesheet">
+</head>
+<body>
+<div class="vc-wrapper">
+    <!-- Sidebar lateral dinámico por rol -->
+    <aside class="vc-sidebar no-print">
+        <a th:href="@{/}" class="brand">
+            <i class="bi bi-heart-pulse-fill text-info fs-4"></i>
+            <span>VetCare SDD</span>
+        </a>
+
+        <div class="flex-grow-1 overflow-auto pb-3">
+            <!-- RECEPCIÓN -->
+            <div th:if="${rolActual == 'RECEPCIONISTA' or rolActual == 'ADMINISTRADOR'}">
+                <div class="nav-section">Recepción</div>
+                <a class="nav-link" th:classappend="${rutaActual != null and rutaActual.startsWith('/recepcion/agenda') ? 'active' : ''}" th:href="@{/recepcion/agenda}">
+                    <i class="bi bi-calendar2-week"></i> Agenda de Citas
+                </a>
+                <a class="nav-link" th:classappend="${rutaActual != null and rutaActual.startsWith('/recepcion/propietarios') ? 'active' : ''}" th:href="@{/recepcion/propietarios}">
+                    <i class="bi bi-people"></i> Propietarios
+                </a>
+                <a class="nav-link" th:classappend="${rutaActual != null and rutaActual.startsWith('/recepcion/mascotas') ? 'active' : ''}" th:href="@{/recepcion/mascotas}">
+                    <i class="bi bi-suit-heart"></i> Mascotas
+                </a>
+                <a class="nav-link" th:classappend="${rutaActual != null and rutaActual.startsWith('/recepcion/alertas-vacunas') ? 'active' : ''}" th:href="@{/recepcion/alertas-vacunas}">
+                    <i class="bi bi-bell"></i> Alertas de Vacunas
+                </a>
+            </div>
+
+            <!-- VETERINARIO -->
+            <div th:if="${rolActual == 'VETERINARIO' or rolActual == 'ADMINISTRADOR'}">
+                <div class="nav-section">Clínica Veterinaria</div>
+                <a class="nav-link" th:classappend="${rutaActual != null and rutaActual.startsWith('/veterinario/mi-agenda') ? 'active' : ''}" th:href="@{/veterinario/mi-agenda}">
+                    <i class="bi bi-clipboard2-pulse"></i> Mi Agenda del Día
+                </a>
+                <a class="nav-link" th:classappend="${rutaActual != null and rutaActual.startsWith('/veterinario/esquemas-vacunacion') ? 'active' : ''}" th:href="@{/veterinario/esquemas-vacunacion}">
+                    <i class="bi bi-shield-plus"></i> Esquemas Vacunación
+                </a>
+            </div>
+
+            <!-- AUXILIAR -->
+            <div th:if="${rolActual == 'AUXILIAR' or rolActual == 'VETERINARIO' or rolActual == 'ADMINISTRADOR'}">
+                <div class="nav-section">Enfermería y Apoyo</div>
+                <a class="nav-link" th:classappend="${rutaActual != null and rutaActual.startsWith('/auxiliar/signos-vitales') ? 'active' : ''}" th:href="@{/auxiliar/signos-vitales}">
+                    <i class="bi bi-activity"></i> Toma Signos Vitales
+                </a>
+                <a class="nav-link" th:classappend="${rutaActual != null and rutaActual.startsWith('/auxiliar/hospitalizados') ? 'active' : ''}" th:href="@{/auxiliar/hospitalizados}">
+                    <i class="bi bi-hospital"></i> Hospitalizados
+                </a>
+            </div>
+
+            <!-- LABORATORIO -->
+            <div th:if="${rolActual == 'LABORATORIO' or rolActual == 'VETERINARIO' or rolActual == 'ADMINISTRADOR'}">
+                <div class="nav-section">Laboratorio Clínico</div>
+                <a class="nav-link" th:classappend="${rutaActual != null and rutaActual.startsWith('/laboratorio/ordenes') ? 'active' : ''}" th:href="@{/laboratorio/ordenes}">
+                    <i class="bi bi-eyedropper"></i> Órdenes Laboratorio
+                </a>
+            </div>
+
+            <!-- FARMACIA -->
+            <div th:if="${rolActual == 'FARMACIA' or rolActual == 'ADMINISTRADOR'}">
+                <div class="nav-section">Farmacia e Inventario</div>
+                <a class="nav-link" th:classappend="${rutaActual != null and rutaActual.startsWith('/farmacia/inventario') ? 'active' : ''}" th:href="@{/farmacia/inventario}">
+                    <i class="bi bi-capsule"></i> Inventario y Catálogo
+                </a>
+                <a class="nav-link" th:classappend="${rutaActual != null and rutaActual.startsWith('/farmacia/despachar') ? 'active' : ''}" th:href="@{/farmacia/despachar}">
+                    <i class="bi bi-Prescription2"></i> Despachar Fórmula (FEFO)
+                </a>
+                <a class="nav-link" th:classappend="${rutaActual != null and rutaActual.startsWith('/farmacia/lotes-por-vencer') ? 'active' : ''}" th:href="@{/farmacia/lotes-por-vencer}">
+                    <i class="bi bi-exclamation-triangle"></i> Alertas Stock / Lotes
+                </a>
+                <a class="nav-link" th:classappend="${rutaActual != null and rutaActual.startsWith('/farmacia/proveedores') ? 'active' : ''}" th:href="@{/farmacia/proveedores}">
+                    <i class="bi bi-truck"></i> Proveedores y Compras
+                </a>
+            </div>
+
+            <!-- PELUQUERÍA -->
+            <div th:if="${rolActual == 'PELUQUERIA' or rolActual == 'RECEPCIONISTA' or rolActual == 'ADMINISTRADOR'}">
+                <div class="nav-section">Peluquería y Spa</div>
+                <a class="nav-link" th:classappend="${rutaActual != null and rutaActual.startsWith('/peluqueria/agenda') ? 'active' : ''}" th:href="@{/peluqueria/agenda}">
+                    <i class="bi bi-scissors"></i> Agenda Peluquería
+                </a>
+            </div>
+
+            <!-- CAJA Y FACTURACIÓN -->
+            <div th:if="${rolActual == 'CAJERO' or rolActual == 'RECEPCIONISTA' or rolActual == 'ADMINISTRADOR'}">
+                <div class="nav-section">Facturación y Caja</div>
+                <a class="nav-link" th:classappend="${rutaActual != null and rutaActual.startsWith('/caja/facturar') ? 'active' : ''}" th:href="@{/caja/facturar}">
+                    <i class="bi bi-receipt-cutoff"></i> Facturar Consolidado
+                </a>
+                <a class="nav-link" th:classappend="${rutaActual != null and rutaActual.startsWith('/caja/facturas') ? 'active' : ''}" th:href="@{/caja/facturas}">
+                    <i class="bi bi-journal-text"></i> Historial Facturas
+                </a>
+                <a class="nav-link" th:classappend="${rutaActual != null and rutaActual.startsWith('/caja/apertura-cierre') ? 'active' : ''}" th:href="@{/caja/apertura-cierre}">
+                    <i class="bi bi-cash-coin"></i> Apertura y Cierre Caja
+                </a>
+            </div>
+
+            <!-- PORTAL PROPIETARIO -->
+            <div th:if="${rolActual == 'PROPIETARIO' or rolActual == 'ADMINISTRADOR'}">
+                <div class="nav-section">Portal Propietario</div>
+                <a class="nav-link" th:classappend="${rutaActual != null and rutaActual.startsWith('/portal/mi-panel') ? 'active' : ''}" th:href="@{/portal/mi-panel}">
+                    <i class="bi bi-house-heart"></i> Mis Mascotas y Panel
+                </a>
+                <a class="nav-link" th:classappend="${rutaActual != null and rutaActual.startsWith('/portal/solicitar-cita') ? 'active' : ''}" th:href="@{/portal/solicitar-cita}">
+                    <i class="bi bi-calendar-plus"></i> Solicitar / Mis Citas
+                </a>
+                <a class="nav-link" th:classappend="${rutaActual != null and rutaActual.startsWith('/portal/mis-facturas') ? 'active' : ''}" th:href="@{/portal/mis-facturas}">
+                    <i class="bi bi-file-earmark-medical"></i> Mis Facturas
+                </a>
+            </div>
+
+            <!-- PORTAL PROVEEDOR -->
+            <div th:if="${rolActual == 'PROVEEDOR' or rolActual == 'ADMINISTRADOR'}">
+                <div class="nav-section">Portal Proveedor</div>
+                <a class="nav-link" th:classappend="${rutaActual != null and rutaActual.startsWith('/proveedor/mis-ordenes') ? 'active' : ''}" th:href="@{/proveedor/mis-ordenes}">
+                    <i class="bi bi-box-seam"></i> Mis Órdenes de Compra
+                </a>
+            </div>
+
+            <!-- ADMINISTRADOR -->
+            <div th:if="${rolActual == 'ADMINISTRADOR'}">
+                <div class="nav-section">Administración</div>
+                <a class="nav-link" th:classappend="${rutaActual != null and rutaActual.startsWith('/admin/tablero') ? 'active' : ''}" th:href="@{/admin/tablero}">
+                    <i class="bi bi-bar-chart-line"></i> Tablero e Indicadores
+                </a>
+                <a class="nav-link" th:classappend="${rutaActual != null and rutaActual.startsWith('/admin/usuarios') ? 'active' : ''}" th:href="@{/admin/usuarios}">
+                    <i class="bi bi-person-badge"></i> Usuarios y Roles
+                </a>
+                <a class="nav-link" th:classappend="${rutaActual != null and rutaActual.startsWith('/admin/horarios') ? 'active' : ''}" th:href="@{/admin/horarios}">
+                    <i class="bi bi-clock-history"></i> Horarios y Cupos
+                </a>
+                <a class="nav-link" th:classappend="${rutaActual != null and rutaActual.startsWith('/admin/tarifas') ? 'active' : ''}" th:href="@{/admin/tarifas}">
+                    <i class="bi bi-tags"></i> Catálogo de Tarifas
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Área principal -->
+    <div class="vc-main">
+        <!-- Topbar -->
+        <header class="vc-topbar no-print">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fw-semibold text-secondary">Sistema Integral de Gestión Clínica Veterinaria</span>
+                <a th:href="@{/landing}" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-globe2 me-1"></i>Ver Landing Page
+                </a>
+            </div>
+            <div class="d-flex align-items-center gap-3" th:if="${usuarioActual != null}">
+                <span class="badge rounded-pill text-bg-info text-dark px-3 py-2" th:text="${usuarioActual.rol}">ROL</span>
+                <a th:href="@{/perfil}" class="text-decoration-none text-dark fw-medium">
+                    <i class="bi bi-person-circle me-1"></i>
+                    <span th:text="${usuarioActual.nombre}">Usuario</span>
+                </a>
+                <form th:action="@{/logout}" method="post" class="m-0">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-box-arrow-right me-1"></i>Salir
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        <!-- Contenido -->
+        <main class="vc-content">
+            <!-- Alertas Flash -->
+            <div th:if="${mensajeExito}" class="alert alert-success alert-dismissible fade show shadow-sm no-print" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                <span th:text="${mensajeExito}">Operación exitosa</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <div th:if="${mensajeError}" class="alert alert-danger alert-dismissible fade show shadow-sm no-print" role="alert">
+                <i class="bi bi-exclamation-octagon-fill me-2"></i>
+                <strong th:text="${mensajeError}">Error</strong>
+                <ul th:if="${detallesError != null and !detallesError.isEmpty()}" class="mb-0 mt-1 small">
+                    <li th:each="det : ${detallesError}" th:text="${det}">Detalle</li>
+                </ul>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <div layout:fragment="contenido"></div>
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script th:src="@{/js/vetcare.js}"></script>
+<th:block layout:fragment="scripts"></th:block>
+</body>
+</html>

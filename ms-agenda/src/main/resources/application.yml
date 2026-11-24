@@ -1,0 +1,36 @@
+spring:
+  config:
+    import: "optional:file:../.env[.properties],optional:file:./.env[.properties]"
+  application:
+    name: ms-agenda
+  mongodb:
+    uri: ${MONGODB_URI}
+    database: vetcare_agenda
+  data:
+    mongodb:
+      uri: ${MONGODB_URI}
+      database: vetcare_agenda
+      auto-index-creation: true
+server:
+  port: ${PORT:8082}
+jwt:
+  secret: ${JWT_SECRET}
+  expiracion-minutos: 480
+services:
+  pacientes.url: ${PACIENTES_URL:http://localhost:8081}
+  agenda.url: ${AGENDA_URL:http://localhost:8082}
+  historia.url: ${HISTORIA_URL:http://localhost:8083}
+  farmacia.url: ${FARMACIA_URL:http://localhost:8084}
+  facturacion.url: ${FACTURACION_URL:http://localhost:8085}
+app:
+  descripcion: "Microservicio de Agenda, Citas, Cupos y Peluquería (HU-021 a HU-030, RN-03)"
+  datos-semilla: ${DATOS_SEMILLA:true}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+

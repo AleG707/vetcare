@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Historial de Facturas</title>
+</head>
+<body>
+<div layout:fragment="contenido">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0"><i class="bi bi-journal-text text-primary me-2"></i>Historial de Facturas</h4>
+        <a th:href="@{/caja/facturar}" class="btn btn-vc-primary btn-sm">
+            <i class="bi bi-plus-circle me-1"></i>Nueva Factura
+        </a>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body py-2">
+            <form method="get" th:action="@{/caja/facturas}" class="row g-2 align-items-center">
+                <div class="col-md-4">
+                    <select name="estado" class="form-select form-select-sm">
+                        <option value="">-- Todos los estados --</option>
+                        <option value="PENDIENTE" th:selected="${estado == 'PENDIENTE'}">PENDIENTE</option>
+                        <option value="ABONADA" th:selected="${estado == 'ABONADA'}">ABONADA</option>
+                        <option value="PAGADA" th:selected="${estado == 'PAGADA'}">PAGADA</option>
+                        <option value="ANULADA" th:selected="${estado == 'ANULADA'}">ANULADA</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-sm btn-vc-primary">Filtrar</button>
+                    <a th:href="@{/caja/facturas}" class="btn btn-sm btn-outline-secondary">Limpiar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Número</th>
+                    <th>Fecha</th>
+                    <th>Mascota / Propietario</th>
+                    <th>Total</th>
+                    <th>Pagado</th>
+                    <th>Saldo</th>
+                    <th>Estado</th>
+                    <th class="text-end">Detalle / Pagos</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="f : ${facturas}">
+                    <td class="fw-bold" th:text="${f.numero}">FAC-0001</td>
+                    <td class="small" th:text="${f.fechaEmision}">Fecha</td>
+                    <td>
+                        <div class="fw-semibold" th:text="${f.mascotaNombre}">Max</div>
+                        <small class="text-muted" th:text="${f.propietarioNombre}">Propietario</small>
+                    </td>
+                    <td class="fw-bold" th:text="${'$ ' + f.total}">$ 120000</td>
+                    <td class="text-success" th:text="${'$ ' + f.totalPagado}">$ 0</td>
+                    <td class="text-danger fw-semibold" th:text="${'$ ' + f.saldoPendiente}">$ 120000</td>
+                    <td>
+                        <span th:replace="~{fragments/badges :: badgeEstadoFactura(${f.estado})}"></span>
+                    </td>
+                    <td class="text-end">
+                        <a th:href="@{/caja/facturas/{id}(id=${f.id})}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-eye me-1"></i>Ver / Cobrar
+                        </a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(facturas)}">
+                    <td colspan="8" class="text-center text-muted py-4">No se encontraron facturas.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Alertas de Stock y Vencimientos</title>
+</head>
+<body>
+<div layout:fragment="contenido">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0"><i class="bi bi-exclamation-triangle text-warning me-2"></i>Alertas de Stock Mínimo y Lotes por Vencer (HU-054 / HU-056 / RN-04)</h4>
+        <form method="get" th:action="@{/farmacia/lotes-por-vencer}" class="d-flex gap-2 align-items-center">
+            <label class="small text-muted">Ventana (días):</label>
+            <input type="number" name="dias" th:value="${dias}" min="1" max="180" class="form-control form-control-sm" style="width: 80px;">
+            <button type="submit" class="btn btn-sm btn-vc-primary">Filtrar</button>
+        </form>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header bg-danger-subtle text-danger-emphasis">
+                    <i class="bi bi-box-seam me-1"></i>Medicamentos con Stock &lt;= Mínimo (HU-054)
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Código</th>
+                            <th>Medicamento</th>
+                            <th>Stock Actual</th>
+                            <th>Mínimo</th>
+                            <th>Sugerido Compra</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="m : ${alertasStock}">
+                            <td th:text="${m.codigo}">MED-003</td>
+                            <td class="fw-bold" th:text="${m.nombre}">Meloxicam</td>
+                            <td class="text-danger fw-bold" th:text="${m.stockTotal}">3</td>
+                            <td th:text="${m.stockMinimo}">10</td>
+                            <td><span class="badge text-bg-warning" th:text="${m.cantidadSugeridaCompra + ' uds'}">17 uds</span></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(alertasStock)}">
+                            <td colspan="5" class="text-center text-muted py-3">Todos los medicamentos superan su stock mínimo.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header bg-warning-subtle text-warning-emphasis">
+                    <i class="bi bi-calendar-x me-1"></i>Lotes Próximos a Vencer (FEFO - HU-056)
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Lote</th>
+                            <th>Medicamento</th>
+                            <th>Cantidad</th>
+                            <th>Fecha Vencimiento</th>
+                            <th>Días Restantes</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="l : ${lotesPorVencer}">
+                            <td class="fw-semibold" th:text="${l.numeroLote}">LOTE-201</td>
+                            <td th:text="${l.medicamentoNombre}">Medicamento</td>
+                            <td th:text="${l.cantidad}">10</td>
+                            <td th:text="${l.fechaVencimiento}">2026-11-20</td>
+                            <td><span class="badge text-bg-danger" th:text="${l.diasParaVencer + ' días'}">15 días</span></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(lotesPorVencer)}">
+                            <td colspan="5" class="text-center text-muted py-3">No hay lotes próximos a vencer en esta ventana.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

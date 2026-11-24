@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Agenda de Citas</title>
+</head>
+<body>
+<div layout:fragment="contenido">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0"><i class="bi bi-calendar2-week text-primary me-2"></i>Agenda de Citas (RN-03)</h4>
+        <button class="btn btn-vc-primary" data-bs-toggle="modal" data-bs-target="#modalNuevaCita">
+            <i class="bi bi-calendar-plus me-1"></i>Agendar Cita (HU-022)
+        </button>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body py-2">
+            <form method="get" th:action="@{/recepcion/agenda}" class="row g-2 align-items-center">
+                <div class="col-md-3">
+                    <input type="date" name="fecha" th:value="${fecha}" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <select name="veterinarioId" class="form-select">
+                        <option value="">-- Todos los profesionales --</option>
+                        <option th:each="v : ${veterinarios}" th:value="${v.id}"
+                                th:selected="${veterinarioId == v.id}"
+                                th:text="${v.nombre + ' (Vet)'}"></option>
+                        <option value="PELUQUERIA" th:selected="${veterinarioId == 'PELUQUERIA'}">Servicio Peluquería y Spa</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="estado" class="form-select">
+                        <option value="">-- Todos los estados --</option>
+                        <option value="PENDIENTE_CONFIRMACION" th:selected="${estado == 'PENDIENTE_CONFIRMACION'}">PENDIENTE CONFIRMACIÓN</option>
+                        <option value="CONFIRMADA" th:selected="${estado == 'CONFIRMADA'}">CONFIRMADA</option>
+                        <option value="EN_ESPERA" th:selected="${estado == 'EN_ESPERA'}">EN ESPERA</option>
+                        <option value="EN_ATENCION" th:selected="${estado == 'EN_ATENCION'}">EN ATENCIÓN</option>
+                        <option value="ATENDIDA" th:selected="${estado == 'ATENDIDA'}">ATENDIDA</option>
+                        <option value="CANCELADA" th:selected="${estado == 'CANCELADA'}">CANCELADA</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-vc-primary w-100">Filtrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Hora</th>
+                    <th>Mascota / Propietario</th>
+                    <th>Profesional</th>
+                    <th>Tipo / Motivo</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones de Sala / Recepción</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${citas}">
+                    <td class="fw-bold" th:text="${c.hora}">09:00</td>
+                    <td>
+                        <div class="fw-semibold" th:text="${c.mascotaNombre + ' (' + c.mascotaCodigo + ')'}">Max</div>
+                        <small class="text-muted" th:text="${c.propietarioNombre}">María Gómez</small>
+                    </td>
+                    <td th:text="${c.veterinarioNombre}">Dr. Vargas</td>
+                    <td>
+                        <span class="badge text-bg-light border" th:text="${c.tipo}">CONSULTA_GENERAL</span>
+                        <div class="small text-muted" th:text="${c.motivo}">Control</div>
+                    </td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${c.estado == 'EN_ESPERA' ? 'text-bg-warning' : (c.estado == 'CONFIRMADA' ? 'text-bg-primary' : (c.estado == 'ATENDIDA' ? 'text-bg-success' : (c.estado == 'CANCELADA' ? 'text-bg-danger' : 'text-bg-info')))}"
+                              th:text="${c.estado}">ESTADO</span>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1" th:if="${c.estado != 'CANCELADA' and c.estado != 'ATENDIDA'}">
+                            <form th:if="${c.estado == 'PENDIENTE_CONFIRMACION' or c.estado == 'CONFIRMADA'}"
+                                  th:action="@{/recepcion/agenda/citas/{id}/llegada(id=${c.id})}" method="post">
+                                <input type="hidden" name="fecha" th:value="${fecha}">
+                                <button type="submit" class="btn btn-sm btn-warning">
+                                    <i class="bi bi-door-open me-1"></i>Check-in Sala (HU-026)
+                                </button>
+                            </form>
+                            <form th:action="@{/recepcion/agenda/citas/{id}/cancelar(id=${c.id})}" method="post">
+                                <input type="hidden" name="motivo" value="Cancelada en recepción">
+                                <input type="hidden" name="fecha" th:value="${fecha}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Cancelar</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(citas)}">
+                    <td colspan="6" class="text-center text-muted py-4">No hay citas registradas para la fecha y filtros seleccionados.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal Agendar Cita -->
+    <div class="modal fade" id="modalNuevaCita" tabindex="-1">
+        <div class="modal-dialog">
+            <form th:action="@{/recepcion/agenda/citas}" method="post" class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Agendar Nueva Cita (HU-022 / RN-03)</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Mascota</label>
+                            <select name="mascotaId" class="form-select" required>
+                                <option th:each="m : ${mascotas}" th:value="${m.id}"
+                                        th:text="${m.nombre + ' (' + m.especie + ' - ' + m.codigo + ')'}"></option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Profesional / Servicio</label>
+                            <select name="profesionalId" class="form-select" required>
+                                <option th:each="v : ${veterinarios}" th:value="${v.id}" th:text="${v.nombre + ' (Veterinario)'}"></option>
+                                <option value="PELUQUERIA">Servicio de Peluquería y Estética</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Fecha</label>
+                            <input type="date" name="fecha" th:value="${fecha}" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Hora (franja de 30 min)</label>
+                            <input type="time" name="horaInicio" value="11:00" step="1800" class="form-control" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Tipo de Cita</label>
+                            <select name="tipo" class="form-select" required>
+                                <option value="CONSULTA_GENERAL">CONSULTA GENERAL</option>
+                                <option value="VACUNACION">VACUNACIÓN</option>
+                                <option value="CONTROL">CONTROL</option>
+                                <option value="CIRUGIA">CIRUGÍA</option>
+                                <option value="PELUQUERIA">PELUQUERÍA</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Motivo de la cita</label>
+                            <input type="text" name="motivo" class="form-control" placeholder="Ej: Control anual y chequeo" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="submit" class="btn btn-vc-primary">Confirmar Cita</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

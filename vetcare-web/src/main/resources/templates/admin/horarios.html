@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Configuración de Horarios y Cupos</title>
+</head>
+<body>
+<div layout:fragment="contenido">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0"><i class="bi bi-clock-history text-primary me-2"></i>Configuración de Horarios y Cupos Diarios (HU-021 / RN-03)</h4>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-header">Configurar Horario y Cupos de Profesional</div>
+                <div class="card-body">
+                    <form th:action="@{/admin/horarios}" method="post" class="row g-3">
+                        <div class="col-md-5">
+                            <label class="form-label">ID Profesional</label>
+                            <input type="text" name="veterinarioId" value="V-01" class="form-control" required>
+                        </div>
+                        <div class="col-md-7">
+                            <label class="form-label">Nombre Profesional</label>
+                            <input type="text" name="veterinarioNombre" value="Dr. Alejandro Vargas" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Hora Inicio</label>
+                            <input type="time" name="horaInicio" value="08:00" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Hora Fin</label>
+                            <input type="time" name="horaFin" value="18:00" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Duración Franja (min)</label>
+                            <input type="number" name="duracionCitaMin" value="30" min="15" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Cupos Diarios (RN-03)</label>
+                            <input type="number" name="cuposDiarios" value="8" min="1" class="form-control" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Tipo de Agenda</label>
+                            <select name="tipo" class="form-select">
+                                <option value="CONSULTA_GENERAL">CONSULTA GENERAL / CLÍNICA</option>
+                                <option value="PELUQUERIA">PELUQUERÍA Y SPA</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-vc-primary w-100">Guardar Horario y Generar Franjas</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-header">Horarios y Cupos Configurados</div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Profesional</th>
+                            <th>Jornada</th>
+                            <th>Duración</th>
+                            <th>Cupos Diarios</th>
+                            <th>Franjas</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="h : ${horarios}">
+                            <td class="fw-semibold" th:text="${h.veterinarioId}">V-01</td>
+                            <td class="fw-bold" th:text="${h.veterinarioNombre}">Dr. Vargas</td>
+                            <td th:text="${h.horaInicio + ' - ' + h.horaFin}">08:00 - 18:00</td>
+                            <td th:text="${h.duracionCitaMin + ' min'}">30 min</td>
+                            <td><span class="badge text-bg-primary" th:text="${h.cuposDiarios + ' cupos/día'}">8</span></td>
+                            <td><small class="text-muted" th:text="${#lists.size(h.franjasGeneradas) + ' franjas'}"></small></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

@@ -1,0 +1,172 @@
+:root {
+    --vc-primary: #2A8C82;
+    --vc-primary-dark: #1F6E66;
+    --vc-sidebar: #134E4A;
+    --vc-secondary: #0284C7;
+    --vc-bg: #F8FAFC;
+    --vc-card-radius: 0.75rem;
+}
+
+body {
+    background-color: var(--vc-bg);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #1E293B;
+    min-height: 100vh;
+}
+
+.vc-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+.vc-sidebar {
+    width: 265px;
+    background: linear-gradient(180deg, var(--vc-sidebar) 0%, #0F3D39 100%);
+    color: #ECFDF5;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.08);
+}
+
+.vc-sidebar .brand {
+    padding: 1.25rem 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: #FFFFFF;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.vc-sidebar .nav-section {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #99F6E4;
+    padding: 0.85rem 1.25rem 0.35rem;
+    font-weight: 600;
+}
+
+.vc-sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.85);
+    padding: 0.55rem 1.25rem;
+    font-size: 0.92rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    border-left: 3px solid transparent;
+    transition: all 0.15s ease;
+}
+
+.vc-sidebar .nav-link:hover,
+.vc-sidebar .nav-link.active {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+    border-left-color: #5EEAD4;
+}
+
+.vc-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.vc-topbar {
+    background: #FFFFFF;
+    border-bottom: 1px solid #E2E8F0;
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.vc-content {
+    padding: 1.5rem;
+    flex: 1;
+}
+
+.card {
+    border: 1px solid #E2E8F0;
+    border-radius: var(--vc-card-radius);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.card-header {
+    background-color: #FFFFFF;
+    border-bottom: 1px solid #F1F5F9;
+    font-weight: 600;
+    padding: 0.9rem 1.25rem;
+    border-top-left-radius: var(--vc-card-radius) !important;
+    border-top-right-radius: var(--vc-card-radius) !important;
+}
+
+.btn-vc-primary {
+    background-color: var(--vc-primary);
+    border-color: var(--vc-primary);
+    color: #FFFFFF;
+}
+
+.btn-vc-primary:hover {
+    background-color: var(--vc-primary-dark);
+    border-color: var(--vc-primary-dark);
+    color: #FFFFFF;
+}
+
+.alergia-banner {
+    background-color: #FEF2F2;
+    border: 2px solid #DC2626;
+    color: #991B1B;
+    border-radius: 0.65rem;
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+}
+
+.timeline-clinica {
+    border-left: 3px solid var(--vc-primary);
+    padding-left: 1.25rem;
+    margin-left: 0.5rem;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 1.25rem;
+}
+
+.timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -1.65rem;
+    top: 0.35rem;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: var(--vc-primary);
+    border: 2px solid #FFFFFF;
+}
+
+@media print {
+    .vc-sidebar,
+    .vc-topbar,
+    .no-print,
+    .btn,
+    form.no-print {
+        display: none !important;
+    }
+    .vc-wrapper,
+    .vc-main,
+    .vc-content {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #FFFFFF !important;
+    }
+    .card {
+        border: 1px solid #CBD5E1 !important;
+        box-shadow: none !important;
+    }
+}
+

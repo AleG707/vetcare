@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VetCare — Clínica Veterinaria Integral &amp; Plataforma Clínica Digital</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link th:href="@{/css/vetcare.css}" rel="stylesheet">
+    <style>
+        :root {
+            --vc-teal-dark: #0F3D3A;
+            --vc-teal-main: #134E4A;
+            --vc-teal-accent: #2A8C82;
+            --vc-teal-soft: #CCFBF1;
+            --vc-teal-bg: #F0FDFA;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: #1E293B;
+            background-color: #F8FAFC;
+            scroll-behavior: smooth;
+        }
+        .vc-navbar {
+            background: rgba(15, 61, 58, 0.96);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .vc-hero {
+            background: radial-gradient(circle at 85% 20%, rgba(42, 140, 130, 0.45), transparent 45%),
+                        linear-gradient(135deg, #0F3D3A 0%, #134E4A 55%, #1F6E66 100%);
+            color: #fff;
+            padding: 5.5rem 0 5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .vc-glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 1.25rem;
+        }
+        .vc-section-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background-color: var(--vc-teal-soft);
+            color: var(--vc-teal-main);
+            font-weight: 700;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 0.4rem 0.9rem;
+            border-radius: 50rem;
+        }
+        .vc-feature-card {
+            border: 1px solid #E2E8F0;
+            border-radius: 1rem;
+            background: #fff;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            height: 100%;
+        }
+        .vc-feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 14px 28px rgba(19, 78, 74, 0.1);
+            border-color: var(--vc-teal-accent);
+        }
+        .vc-icon-box {
+            width: 54px;
+            height: 54px;
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        .vc-step-badge {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--vc-teal-main);
+            color: #fff;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .vc-role-card {
+            border: 1px solid #E2E8F0;
+            border-radius: 0.9rem;
+            background: #fff;
+            transition: all 0.2s ease;
+        }
+        .vc-role-card:hover {
+            border-color: var(--vc-teal-accent);
+            background: var(--vc-teal-bg);
+            transform: translateY(-3px);
+        }
+        .vc-footer {
+            background-color: #0B2927;
+            color: #CBD5E1;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Barra de Navegación Fija -->
+<nav class="navbar navbar-expand-lg navbar-dark vc-navbar sticky-top py-3">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold fs-4" th:href="@{/landing}">
+            <span class="d-inline-flex align-items-center justify-content-center rounded-circle"
+                  style="width: 40px; height: 40px; background-color: #2A8C82; color: #fff;">
+                <i class="bi bi-heart-pulse-fill"></i>
+            </span>
+            <span>VetCare <span class="badge text-bg-info text-dark fs-6 align-middle ms-1">Clínica &amp; SDD</span></span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navVetcare">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navVetcare">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-2">
+                <li class="nav-item"><a class="nav-link text-white-50 fw-medium" href="#servicios">Servicios Clínicos</a></li>
+                <li class="nav-item"><a class="nav-link text-white-50 fw-medium" href="#seguridad-clinica">Seguridad &amp; Reglas</a></li>
+                <li class="nav-item"><a class="nav-link text-white-50 fw-medium" href="#flujo-atencion">Flujo de Atención</a></li>
+                <li class="nav-item"><a class="nav-link text-white-50 fw-medium" href="#roles">10 Roles</a></li>
+                <li class="nav-item"><a class="nav-link text-white-50 fw-medium" href="#arquitectura">Microservicios</a></li>
+                <li class="nav-item"><a class="nav-link text-white-50 fw-medium" href="#contacto">Contacto</a></li>
+            </ul>
+            <div class="d-flex align-items-center gap-2">
+                <th:block th:if="${usuarioActual != null}">
+                    <span class="badge text-bg-light text-dark px-3 py-2">
+                        <i class="bi bi-person-check-fill text-success me-1"></i>
+                        <span th:text="${usuarioActual.nombre + ' (' + usuarioActual.rol + ')'}">Usuario</span>
+                    </span>
+                    <a th:href="@{/}" class="btn btn-info fw-semibold text-dark">
+                        <i class="bi bi-speedometer2 me-1"></i>Ir a mi Panel
+                    </a>
+                </th:block>
+                <th:block th:if="${usuarioActual == null}">
+                    <a th:href="@{/login}" class="btn btn-outline-light btn-sm px-3 py-2">
+                        <i class="bi bi-house-heart me-1"></i>Portal Propietarios
+                    </a>
+                    <a th:href="@{/login}" class="btn btn-info btn-sm px-3 py-2 fw-bold text-dark">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Ingresar al Sistema
+                    </a>
+                </th:block>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO PRINCIPAL -->
+<section class="vc-hero">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill mb-3"
+                     style="background: rgba(204, 251, 241, 0.15); border: 1px solid rgba(204, 251, 241, 0.35); color: #CCFBF1;">
+                    <i class="bi bi-shield-check"></i>
+                    <span class="small fw-semibold">Medicina Veterinaria de Alta Complejidad &bull; Plataforma Distribuida SDD</span>
+                </div>
+                <h1 class="display-4 fw-bold mb-3" style="line-height: 1.15;">
+                    Cuidamos la vida de tus mascotas con <span style="color: #5EEAD4;">precisión clínica</span> y trazabilidad total.
+                </h1>
+                <p class="lead text-white-50 mb-4" style="max-width: 620px;">
+                    Desde la recepción y el triage de signos vitales hasta la historia clínica única, vacunación inteligente, laboratorio priorizado, farmacia FEFO, hospitalización monitoreada 24/7 y portal digital para propietarios.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mb-4">
+                    <a th:if="${usuarioActual == null}" th:href="@{/login}" class="btn btn-info btn-lg fw-bold text-dark px-4 shadow">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Acceder a la Plataforma (Demo 10 Roles)
+                    </a>
+                    <a th:if="${usuarioActual != null}" th:href="@{/}" class="btn btn-info btn-lg fw-bold text-dark px-4 shadow">
+                        <i class="bi bi-speedometer2 me-2"></i>Continuar en mi Panel (<span th:text="${usuarioActual.rol}"></span>)
+                    </a>
+                    <a href="#servicios" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-heart-pulse me-2"></i>Conocer Servicios Clínicos
+                    </a>
+                </div>
+                <div class="row g-3 pt-2 text-white-50 small">
+                    <div class="col-sm-4 d-flex align-items-center gap-2">
+                        <i class="bi bi-check-circle-fill text-info fs-5"></i>
+                        <span>Alerta roja automática de alergias (RN-02)</span>
+                    </div>
+                    <div class="col-sm-4 d-flex align-items-center gap-2">
+                        <i class="bi bi-check-circle-fill text-info fs-5"></i>
+                        <span>Carné digital de vacunas con cálculo de refuerzo (RN-01)</span>
+                    </div>
+                    <div class="col-sm-4 d-flex align-items-center gap-2">
+                        <i class="bi bi-check-circle-fill text-info fs-5"></i>
+                        <span>6 cubículos de hospitalización monitoreados 24/7</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjeta Interactiva de Resumen Clínico en Hero -->
+            <div class="col-lg-5">
+                <div class="vc-glass-card p-4 shadow-lg">
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-light border-opacity-25">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge text-bg-success"><i class="bi bi-circle-fill me-1" style="font-size: 0.55rem;"></i>EN LÍNEA</span>
+                            <span class="fw-bold">Centro Clínico VetCare</span>
+                        </div>
+                        <small class="text-white-50">Expediente Digital Único</small>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <div class="p-3 rounded-3" style="background: rgba(15, 61, 58, 0.65);">
+                                <div class="text-info small fw-semibold"><i class="bi bi-hospital me-1"></i>Hospitalización</div>
+                                <div class="fs-4 fw-bold mt-1">Cubículos C-01..C-06</div>
+                                <small class="text-white-50">Control de evoluciones y signos</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 rounded-3" style="background: rgba(15, 61, 58, 0.65);">
+                                <div class="text-warning small fw-semibold"><i class="bi bi-capsule me-1"></i>Farmacia FEFO</div>
+                                <div class="fs-4 fw-bold mt-1">100% Trazable</div>
+                                <small class="text-white-50">Despacho solo con fórmula vigente</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 rounded-3" style="background: rgba(15, 61, 58, 0.65);">
+                                <div class="text-success small fw-semibold"><i class="bi bi-eyedropper me-1"></i>Laboratorio</div>
+                                <div class="fs-4 fw-bold mt-1">Prioridad Urgente</div>
+                                <small class="text-white-50">Resultados inmutables en línea</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 rounded-3" style="background: rgba(15, 61, 58, 0.65);">
+                                <div class="text-info small fw-semibold"><i class="bi bi-receipt-cutoff me-1"></i>Facturación</div>
+                                <div class="fs-4 fw-bold mt-1">Consolidada</div>
+                                <small class="text-white-50">Sin doble cobro + pagos mixtos</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-3 d-flex align-items-center justify-content-between"
+                         style="background: rgba(204, 251, 241, 0.15); border: 1px solid rgba(204, 251, 241, 0.3);">
+                        <div>
+                            <div class="fw-bold text-white">¿Tienes cita o eres parte del equipo médico?</div>
+                            <small class="text-white-50">Prueba cualquiera de los 10 roles con 1 clic en modo Demo.</small>
+                        </div>
+                        <a th:href="@{/login}" class="btn btn-sm btn-light fw-bold text-dark px-3">
+                            Entrar <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- BARRA DE INDICADORES CLAVE -->
+<section class="py-4 bg-white border-bottom shadow-sm">
+    <div class="container">
+        <div class="row text-center g-4">
+            <div class="col-6 col-md-3">
+                <div class="h2 fw-bold mb-0" style="color: #134E4A;">80 HUs</div>
+                <small class="text-muted fw-medium">Historias de Usuario SDD Implementadas</small>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="h2 fw-bold mb-0" style="color: #2A8C82;">10 Roles</div>
+                <small class="text-muted fw-medium">Control de Acceso JWT + RBAC</small>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="h2 fw-bold mb-0" style="color: #134E4A;">6 Servicios</div>
+                <small class="text-muted fw-medium">Arquitectura de Microservicios + Web</small>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="h2 fw-bold mb-0" style="color: #2A8C82;">24 / 7</div>
+                <small class="text-muted fw-medium">Monitoreo Hospitalario y Portal Digital</small>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECCIÓN 1: SERVICIOS CLÍNICOS INTEGRALES -->
+<section id="servicios" class="py-5">
+    <div class="container py-3">
+        <div class="text-center mb-5">
+            <span class="vc-section-badge mb-2"><i class="bi bi-heart-pulse"></i> Especialidades y Servicios</span>
+            <h2 class="fw-bold display-6">Atención Veterinaria Integral en un Solo Ecosistema</h2>
+            <p class="text-muted mx-auto" style="max-width: 680px;">
+                Cada área clínica y administrativa de VetCare está conectada en tiempo real para garantizar diagnósticos oportunos, tratamientos seguros y transparencia total para el propietario.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Servicio 1 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="vc-feature-card p-4">
+                    <div class="vc-icon-box mb-3" style="background-color: #CCFBF1; color: #134E4A;">
+                        <i class="bi bi-clipboard2-pulse-fill"></i>
+                    </div>
+                    <h5 class="fw-bold">Consulta Médica &amp; Expediente Único</h5>
+                    <p class="text-muted small mb-3">
+                        Historia clínica única y cronológica por mascota (HU-031 a HU-036). Registro de triage y signos vitales por enfermería, anamnesis, examen físico, diagnóstico obligatorio al cerrar e inmutabilidad clínica con soporte de notas aclaratorias.
+                    </p>
+                    <span class="badge text-bg-light border text-dark">HU-031 a HU-040</span>
+                </div>
+            </div>
+
+            <!-- Servicio 2 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="vc-feature-card p-4">
+                    <div class="vc-icon-box mb-3" style="background-color: #DCFCE7; color: #15803D;">
+                        <i class="bi bi-shield-plus"></i>
+                    </div>
+                    <h5 class="fw-bold">Vacunación Inteligente por Especie</h5>
+                    <p class="text-muted small mb-3">
+                        Esquemas oficiales para caninos y felinos (Rabia, Múltiple Canina, Triple Felina). Calcula automáticamente la fecha de próxima dosis (RN-01), bloquea biológicos fuera de esquema y genera alertas preventivas de refuerzo.
+                    </p>
+                    <span class="badge text-bg-success">Regla de Negocio RN-01</span>
+                </div>
+            </div>
+
+            <!-- Servicio 3 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="vc-feature-card p-4">
+                    <div class="vc-icon-box mb-3" style="background-color: #FEF3C7; color: #B45309;">
+                        <i class="bi bi-eyedropper"></i>
+                    </div>
+                    <h5 class="fw-bold">Laboratorio Clínico Priorizado</h5>
+                    <p class="text-muted small mb-3">
+                        Solicitud de exámenes directamente desde la consulta abierta (HU-041). Bandeja inteligente que prioriza órdenes <strong>URGENTES</strong> sobre normales (HU-042), resultados inmutables (HU-043) y visualización inmediata en el portal.
+                    </p>
+                    <span class="badge text-bg-warning text-dark">HU-041 a HU-044</span>
+                </div>
+            </div>
+
+            <!-- Servicio 4 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="vc-feature-card p-4">
+                    <div class="vc-icon-box mb-3" style="background-color: #FEE2E2; color: #B91C1C;">
+                        <i class="bi bi-capsule-pill"></i>
+                    </div>
+                    <h5 class="fw-bold">Farmacia Veterinaria &amp; Control FEFO</h5>
+                    <p class="text-muted small mb-3">
+                        Validación cruzada de alergias al formular y vigencia de 30 días (RN-02). El despacho descuenta atómicamente del lote más próximo a vencer (<em>First Expired, First Out</em> — RN-04), registra en Kardex y alerta stock mínimo.
+                    </p>
+                    <span class="badge text-bg-danger">Reglas RN-02 y RN-04</span>
+                </div>
+            </div>
+
+            <!-- Servicio 5 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="vc-feature-card p-4">
+                    <div class="vc-icon-box mb-3" style="background-color: #E0F2FE; color: #0369A1;">
+                        <i class="bi bi-hospital"></i>
+                    </div>
+                    <h5 class="fw-bold">Hospitalización &amp; Monitoreo 24/7</h5>
+                    <p class="text-muted small mb-3">
+                        Gestión en tiempo real de 6 cubículos hospitalarios (<code>C-01</code> a <code>C-06</code>). Bitácora continua de evoluciones clínicas por veterinarios y auxiliares, y cálculo automático de días de estancia al dar el alta médica.
+                    </p>
+                    <span class="badge text-bg-info text-dark">HU-048 a HU-050</span>
+                </div>
+            </div>
+
+            <!-- Servicio 6 -->
+            <div class="col-md-6 col-lg-4">
+                <div class="vc-feature-card p-4">
+                    <div class="vc-icon-box mb-3" style="background-color: #F3E8FF; color: #6B21A8;">
+                        <i class="bi bi-scissors"></i>
+                    </div>
+                    <h5 class="fw-bold">Peluquería, Spa &amp; Agenda sin Cruces</h5>
+                    <p class="text-muted small mb-3">
+                        Agenda dedicada para baño medicado, corte y estética canina/felina con cupos diarios propios (RN-03). Al finalizar el servicio, el cargo pasa automáticamente a la factura consolidada de la mascota.
+                    </p>
+                    <span class="badge text-bg-primary">Regla de Negocio RN-03</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECCIÓN 2: LAS 4 REGLAS DE NEGOCIO Y SEGURIDAD CLÍNICA -->
+<section id="seguridad-clinica" class="py-5 bg-white border-top border-bottom">
+    <div class="container py-3">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-5">
+                <span class="vc-section-badge mb-2"><i class="bi bi-shield-lock-fill"></i> Garantías Clínicas SDD</span>
+                <h2 class="fw-bold mb-3">4 Reglas de Negocio que Protegen a cada Paciente</h2>
+                <p class="text-muted mb-4">
+                    VetCare no es solo un registro de datos: incorpora validaciones clínicas y transaccionales automatizadas (verificadas con pruebas unitarias JUnit 5 + Mockito) para impedir errores médicos, desabastecimiento o cobros duplicados.
+                </p>
+                <a th:href="@{/login}" class="btn btn-vc-primary px-4 py-2 fw-semibold">
+                    <i class="bi bi-play-circle me-1"></i>Probar Reglas en el Sistema
+                </a>
+            </div>
+            <div class="col-lg-7">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="p-4 rounded-4 h-100 border" style="background-color: #F0FDFA;">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="badge text-bg-success px-3 py-2">RN-01</span>
+                                <i class="bi bi-calendar2-heart text-success fs-4"></i>
+                            </div>
+                            <h6 class="fw-bold">Esquema de Vacunación Inteligente</h6>
+                            <p class="text-muted small mb-0">
+                                Calcula automáticamente <code>fechaAplicacion + diasParaRefuerzo</code> según el esquema de la especie y rechaza vacunas que no correspondan a Canino o Felino.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-4 rounded-4 h-100 border" style="background-color: #FEF2F2;">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="badge text-bg-danger px-3 py-2">RN-02</span>
+                                <i class="bi bi-exclamation-triangle-fill text-danger fs-4"></i>
+                            </div>
+                            <h6 class="fw-bold">Barrera de Alergias y Fórmula Vigente</h6>
+                            <p class="text-muted small mb-0">
+                                Bloquea prescripciones que coincidan con alergias registradas (ej. Penicilina/Amoxicilina) salvo confirmación médica expresa, e impide despachos en farmacia sin fórmula vigente (&le; 30 días).
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-4 rounded-4 h-100 border" style="background-color: #EFF6FF;">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="badge text-bg-primary px-3 py-2">RN-03</span>
+                                <i class="bi bi-clock-history text-primary fs-4"></i>
+                            </div>
+                            <h6 class="fw-bold">Control Estricto de Cupos y Franjas</h6>
+                            <p class="text-muted small mb-0">
+                                Valida jornada laboral, cupos máximos diarios por profesional, ausencia de solapamiento de horario y estado activo de la mascota; libera el cupo automáticamente al cancelar.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-4 rounded-4 h-100 border" style="background-color: #FFFBEB;">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="badge text-bg-warning text-dark px-3 py-2">RN-04</span>
+                                <i class="bi bi-box-seam-fill text-warning fs-4"></i>
+                            </div>
+                            <h6 class="fw-bold">Inventario FEFO Atómico y Kardex</h6>
+                            <p class="text-muted small mb-0">
+                                Descuenta primero de los lotes con vencimiento más cercano excluyendo vencidos. Si el stock no alcanza, aborta atómicamente sin dejar saldos negativos.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECCIÓN 3: FLUJO END-TO-END DEL PACIENTE -->
+<section id="flujo-atencion" class="py-5">
+    <div class="container py-3">
+        <div class="text-center mb-5">
+            <span class="vc-section-badge mb-2"><i class="bi bi-diagram-3-fill"></i> Recorrido Clínico E2E</span>
+            <h2 class="fw-bold">¿Cómo Funciona el Flujo de Atención en VetCare?</h2>
+            <p class="text-muted mx-auto" style="max-width: 650px;">
+                Un flujo continuo de 6 etapas donde cada acción clínica alimenta automáticamente al siguiente servicio sin reprocesos ni papeles.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <div class="bg-white p-4 rounded-4 border h-100 d-flex gap-3">
+                    <div class="vc-step-badge">1</div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Registro, Cita y Check-in</h6>
+                        <p class="text-muted small mb-0">
+                            <strong>Recepción</strong> registra al propietario y su mascota (código automático <code>M-0001</code>), agenda cita verificando cupos (RN-03) y marca llegada (<code>EN_ESPERA</code>).
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="bg-white p-4 rounded-4 border h-100 d-flex gap-3">
+                    <div class="vc-step-badge">2</div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Triage y Signos Vitales</h6>
+                        <p class="text-muted small mb-0">
+                            El <strong>Auxiliar Veterinario</strong> o el médico registra peso, temperatura (35–43 °C), frecuencia cardíaca y respiratoria antes o durante la consulta.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="bg-white p-4 rounded-4 border h-100 d-flex gap-3">
+                    <div class="vc-step-badge">3</div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Consulta, Vacunas y Fórmula</h6>
+                        <p class="text-muted small mb-0">
+                            El <strong>Veterinario</strong> documenta el diagnóstico, aplica vacunas (RN-01), solicita órdenes de laboratorio, emite fórmula médica (RN-02) o ingresa a hospitalización.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="bg-white p-4 rounded-4 border h-100 d-flex gap-3">
+                    <div class="vc-step-badge">4</div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Análisis Clínico y Despacho FEFO</h6>
+                        <p class="text-muted small mb-0">
+                            <strong>Laboratorio</strong> procesa y publica resultados analíticos; <strong>Farmacia</strong> verifica vigencia de la fórmula y despacha medicamentos descontando lotes por FEFO (RN-04).
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="bg-white p-4 rounded-4 border h-100 d-flex gap-3">
+                    <div class="vc-step-badge">5</div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Facturación Consolidada en Caja</h6>
+                        <p class="text-muted small mb-0">
+                            El <strong>Cajero</strong> genera con un clic la factura única consolidando consulta, exámenes, farmacia, hospitalización y peluquería, permitiendo pagos mixtos o abonos.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="bg-white p-4 rounded-4 border h-100 d-flex gap-3">
+                    <div class="vc-step-badge">6</div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Portal del Propietario &amp; Tablero</h6>
+                        <p class="text-muted small mb-0">
+                            El <strong>Propietario</strong> consulta su carné de vacunas, fórmulas, resultados y facturas; el <strong>Administrador</strong> monitorea ingresos y ocupación en Chart.js.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECCIÓN 4: ECOSISTEMA DE 10 ROLES -->
+<section id="roles" class="py-5 bg-white border-top border-bottom">
+    <div class="container py-3">
+        <div class="text-center mb-5">
+            <span class="vc-section-badge mb-2"><i class="bi bi-people-fill"></i> Control de Acceso Basado en Roles</span>
+            <h2 class="fw-bold">10 Perfiles Especializados Listos para Probar</h2>
+            <p class="text-muted mx-auto" style="max-width: 680px;">
+                Cada usuario cuenta con un menú lateral adaptado a sus funciones y validación JWT HS256 en cada microservicio. Haz clic en cualquiera para ir al acceso rápido Demo:
+            </p>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-sm-6 col-md-4 col-lg-3">
+                <a th:href="@{/login}" class="text-decoration-none text-dark d-block vc-role-card p-3 h-100">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-shield-lock-fill text-danger fs-4"></i>
+                        <h6 class="fw-bold mb-0">1. Administrador</h6>
+                    </div>
+                    <p class="text-muted small mb-1">Tablero con Chart.js, gestión de usuarios/roles, horarios, tarifas y descuentos &gt; 20%.</p>
+                    <code class="small">admin@vetcare.com</code>
+                </a>
+            </div>
+            <div class="col-sm-6 col-md-4 col-lg-3">
+                <a th:href="@{/login}" class="text-decoration-none text-dark d-block vc-role-card p-3 h-100">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-calendar2-check-fill text-primary fs-4"></i>
+                        <h6 class="fw-bold mb-0">2. Recepcionista</h6>
+                    </div>
+                    <p class="text-muted small mb-1">Propietarios, mascotas, agendamiento RN-03, check-in en sala y alertas de vacunas.</p>
+                    <code class="small">recepcion@vetcare.com</code>
+                </a>
+            </div>
+            <div class="col-sm-6 col-md-4 col-lg-3">
+                <a th:href="@{/login}" class="text-decoration-none text-dark d-block vc-role-card p-3 h-100">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-clipboard2-pulse-fill text-success fs-4"></i>
+                        <h6 class="fw-bold mb-0">3. Veterinario</h6>
+                    </div>
+                    <p class="text-muted small mb-1">Atención de consultas, historia clínica, órdenes de laboratorio, fórmulas, vacunas y alta.</p>
+                    <code class="small">vet@vetcare.com</code>
+                </a>
+            </div>
+            <div class="col-sm-6 col-md-4 col-lg-3">
+                <a th:href="@{/login}" class="text-decoration-none text-dark d-block vc-role-card p-3 h-100">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-activity text-info fs-4"></i>
+                        <h6 class="fw-bold mb-0">4. Auxiliar Veterinario</h6>
+                    </div>
+                    <p class="text-muted small mb-1">Toma de signos vitales en triage y registro de evoluciones de pacientes hospitalizados.</p>
+                    <code class="small">auxiliar@vetcare.com</code>
+                </a>
+            </div>
+            <div class="col-sm-6 col-md-4 col-lg-3">
+                <a th:href="@{/login}" class="text-decoration-none text-dark d-block vc-role-card p-3 h-100">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-eyedropper text-warning fs-4"></i>
+                        <h6 class="fw-bold mb-0">5. Laboratorio</h6>
+                    </div>
+                    <p class="text-muted small mb-1">Bandeja priorizada de órdenes (Urgentes primero) y carga inmutable de resultados.</p>
+                    <code class="small">lab@vetcare.com</code>
+                </a>
+            </div>
+            <div class="col-sm-6 col-md-4 col-lg-3">
+                <a th:href="@{/login}" class="text-decoration-none text-dark d-block vc-role-card p-3 h-100">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-capsule text-danger fs-4"></i>
+                        <h6 class="fw-bold mb-0">6. Regente Farmacia</h6>
+                    </div>
+                    <p class="text-muted small mb-1">Catálogo, ingreso de lotes, Kardex, despacho FEFO con fórmula vigente y órdenes de compra.</p>
+                    <code class="small">farmacia@vetcare.com</code>
+                </a>
+            </div>
+            <div class="col-sm-6 col-md-4 col-lg-3">
+                <a th:href="@{/login}" class="text-decoration-none text-dark d-block vc-role-card p-3 h-100">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-scissors text-primary fs-4"></i>
+                        <h6 class="fw-bold mb-0">7. Estilista Peluquería</h6>
+                    </div>
+                    <p class="text-muted small mb-1">Agenda de baño y estética con cupos propios y cierre de servicios facturables.</p>
+                    <code class="small">peluqueria@vetcare.com</code>
+                </a>
+            </div>
+            <div class="col-sm-6 col-md-4 col-lg-3">
+                <a th:href="@{/login}" class="text-decoration-none text-dark d-block vc-role-card p-3 h-100">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-cash-coin text-success fs-4"></i>
+                        <h6 class="fw-bold mb-0">8. Cajero</h6>
+                    </div>
+                    <p class="text-muted small mb-1">Facturación consolidada, pagos mixtos/abonos, anulación con reversión y arqueo de caja.</p>
+                    <code class="small">caja@vetcare.com</code>
+                </a>
+            </div>
+            <div class="col-sm-6 col-md-6 col-lg-6">
+                <a th:href="@{/login}" class="text-decoration-none text-dark d-block vc-role-card p-3 h-100">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-house-heart-fill text-info fs-4"></i>
+                        <h6 class="fw-bold mb-0">9. Portal del Propietario</h6>
+                    </div>
+                    <p class="text-muted small mb-1">Acceso exclusivo a sus propias mascotas, solicitud de citas en línea, carné de vacunación digital, fórmulas médicas, resultados de laboratorio e historial de facturas.</p>
+                    <code class="small">propietario@vetcare.com</code>
+                </a>
+            </div>
+            <div class="col-sm-6 col-md-6 col-lg-6">
+                <a th:href="@{/login}" class="text-decoration-none text-dark d-block vc-role-card p-3 h-100">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-truck text-secondary fs-4"></i>
+                        <h6 class="fw-bold mb-0">10. Portal del Proveedor Farmacéutico</h6>
+                    </div>
+                    <p class="text-muted small mb-1">Consulta exclusiva de órdenes de compra emitidas a su NIT y confirmación de fechas estimadas de entrega para abastecimiento de farmacia.</p>
+                    <code class="small">proveedor@vetcare.com</code>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECCIÓN 5: ARQUITECTURA DE MICROSERVICIOS Y SWAGGER UI -->
+<section id="arquitectura" class="py-5">
+    <div class="container py-3">
+        <div class="text-center mb-5">
+            <span class="vc-section-badge mb-2"><i class="bi bi-cpu-fill"></i> Ingeniería de Software SDD</span>
+            <h2 class="fw-bold">Arquitectura Distribuida de Microservicios</h2>
+            <p class="text-muted mx-auto" style="max-width: 680px;">
+                Construido con <strong>Java 17</strong>, <strong>Spring Boot 4.1.2</strong>, <strong>Spring Security OAuth2 Resource Server (JWT HS256)</strong>, <strong>MongoDB Atlas</strong> (5 bases de datos independientes con transacciones) y documentación viva en <strong>OpenAPI 3 / Swagger UI</strong>.
+            </p>
+        </div>
+
+        <div class="table-responsive bg-white rounded-4 border shadow-sm">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th class="ps-4">Módulo / Servicio</th>
+                    <th>Puerto</th>
+                    <th>Base de Datos MongoDB Atlas</th>
+                    <th>Alcance Funcional</th>
+                    <th class="text-end pe-4">Explorar API / UI</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td class="ps-4 fw-bold"><i class="bi bi-window-stack text-primary me-2"></i>vetcare-web</td>
+                    <td><span class="badge text-bg-dark">:8080</span></td>
+                    <td><span class="text-muted small">Sin BD (Consume REST vía RestClient)</span></td>
+                    <td class="small">Frontend Thymeleaf + Bootstrap 5 + Chart.js, sesión JWT y vistas para los 10 roles.</td>
+                    <td class="text-end pe-4">
+                        <a th:href="@{/login}" class="btn btn-sm btn-vc-primary">Abrir Aplicación</a>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="ps-4 fw-bold"><i class="bi bi-people text-success me-2"></i>ms-pacientes</td>
+                    <td><span class="badge text-bg-secondary">:8081</span></td>
+                    <td><code>vetcare_pacientes</code></td>
+                    <td class="small">Autenticación JWT, usuarios, propietarios, mascotas (alergias RN-02) y portal propietario.</td>
+                    <td class="text-end pe-4">
+                        <a href="http://localhost:8081/swagger-ui.html" target="_blank" class="btn btn-sm btn-outline-secondary">Swagger :8081 <i class="bi bi-box-arrow-up-right ms-1"></i></a>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="ps-4 fw-bold"><i class="bi bi-calendar2-week text-info me-2"></i>ms-agenda</td>
+                    <td><span class="badge text-bg-secondary">:8082</span></td>
+                    <td><code>vetcare_agenda</code></td>
+                    <td class="small">Horarios, disponibilidad, control de cupos diarios (RN-03), citas, check-in y peluquería.</td>
+                    <td class="text-end pe-4">
+                        <a href="http://localhost:8082/swagger-ui.html" target="_blank" class="btn btn-sm btn-outline-secondary">Swagger :8082 <i class="bi bi-box-arrow-up-right ms-1"></i></a>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="ps-4 fw-bold"><i class="bi bi-journal-medical text-danger me-2"></i>ms-historia-clinica</td>
+                    <td><span class="badge text-bg-secondary">:8083</span></td>
+                    <td><code>vetcare_historia</code></td>
+                    <td class="small">Historia clínica única, consultas, signos vitales, laboratorio, fórmulas (RN-02), vacunas (RN-01) y hospitalización.</td>
+                    <td class="text-end pe-4">
+                        <a href="http://localhost:8083/swagger-ui.html" target="_blank" class="btn btn-sm btn-outline-secondary">Swagger :8083 <i class="bi bi-box-arrow-up-right ms-1"></i></a>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="ps-4 fw-bold"><i class="bi bi-capsule text-warning me-2"></i>ms-farmacia</td>
+                    <td><span class="badge text-bg-secondary">:8084</span></td>
+                    <td><code>vetcare_farmacia</code></td>
+                    <td class="small">Catálogo de medicamentos, lotes, Kardex, despacho atómico FEFO (RN-04) y órdenes a proveedores.</td>
+                    <td class="text-end pe-4">
+                        <a href="http://localhost:8084/swagger-ui.html" target="_blank" class="btn btn-sm btn-outline-secondary">Swagger :8084 <i class="bi bi-box-arrow-up-right ms-1"></i></a>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="ps-4 fw-bold"><i class="bi bi-receipt-cutoff text-success me-2"></i>ms-facturacion</td>
+                    <td><span class="badge text-bg-secondary">:8085</span></td>
+                    <td><code>vetcare_facturacion</code></td>
+                    <td class="small">Catálogo de tarifas, facturación consolidada sin doble cobro, pagos mixtos, caja y tablero gerencial.</td>
+                    <td class="text-end pe-4">
+                        <a href="http://localhost:8085/swagger-ui.html" target="_blank" class="btn btn-sm btn-outline-secondary">Swagger :8085 <i class="bi bi-box-arrow-up-right ms-1"></i></a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- SECCIÓN 6: CONTACTO, HORARIOS Y CTA FINAL -->
+<section id="contacto" class="py-5 bg-white border-top">
+    <div class="container py-3">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-6">
+                <span class="vc-section-badge mb-2"><i class="bi bi-geo-alt-fill"></i> Atención Presencial y Digital</span>
+                <h3 class="fw-bold mb-3">Visítanos o Agenda tu Cita en Línea</h3>
+                <p class="text-muted mb-4">
+                    Nuestro equipo médico veterinario y nuestras instalaciones de diagnóstico, cirugía, hospitalización y spa están listas para recibir a tu mascota.
+                </p>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="p-3 rounded-3 border bg-light">
+                            <div class="fw-bold text-dark"><i class="bi bi-clock-fill text-success me-2"></i>Horario Consulta y Spa</div>
+                            <div class="small text-muted mt-1">Lunes a Sábado: 08:00 a. m. – 06:00 p. m.</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 rounded-3 border bg-light">
+                            <div class="fw-bold text-dark"><i class="bi bi-hospital-fill text-danger me-2"></i>Urgencias y Hospitalizados</div>
+                            <div class="small text-muted mt-1">Atención continua 24 horas / 7 días</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 rounded-3 border bg-light">
+                            <div class="fw-bold text-dark"><i class="bi bi-geo-fill text-primary me-2"></i>Sede Principal</div>
+                            <div class="small text-muted mt-1">Calle 45 # 27-10, Bucaramanga, Colombia</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 rounded-3 border bg-light">
+                            <div class="fw-bold text-dark"><i class="bi bi-telephone-fill text-info me-2"></i>Línea Clínica</div>
+                            <div class="small text-muted mt-1">+57 (607) 645-8900 &bull; contacto@vetcare.com</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="p-4 p-md-5 rounded-4 text-white shadow"
+                     style="background: linear-gradient(135deg, #134E4A 0%, #2A8C82 100%);">
+                    <h4 class="fw-bold mb-2">¿Listo para explorar VetCare?</h4>
+                    <p class="text-white-50 mb-4">
+                        Ingresa ahora mismo con cualquiera de las 10 cuentas semilla preconfiguradas (contraseña <code>Vetcare123*</code>) o entra directamente al Portal de Propietarios.
+                    </p>
+                    <div class="d-grid gap-2 d-sm-flex">
+                        <a th:href="@{/login}" class="btn btn-info btn-lg fw-bold text-dark px-4">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Iniciar Sesión Ahora
+                        </a>
+                        <a href="#roles" class="btn btn-outline-light btn-lg px-4">
+                            Ver los 10 Roles
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="vc-footer py-4">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-heart-pulse-fill text-info fs-5"></i>
+            <span class="fw-bold text-white">VetCare SDD v1</span>
+            <span class="small text-white-50">&mdash; Sistema Integral de Gestión para Clínica Veterinaria</span>
+        </div>
+        <div class="small text-white-50">
+            Java 17 &bull; Spring Boot 4.1.2 &bull; MongoDB Atlas &bull; Thymeleaf &bull; Bootstrap 5 &bull; Chart.js
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Atención de Consulta Médica</title>
+</head>
+<body>
+<div layout:fragment="contenido">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <a th:href="@{/veterinario/mi-agenda}" class="btn btn-sm btn-outline-secondary me-2">
+                <i class="bi bi-arrow-left"></i> Mi Agenda
+            </a>
+            <span class="h4 fw-bold mb-0" th:text="${'Atención: ' + mascota.nombre + ' (' + mascota.especie + ' - ' + mascota.raza + ')'}">Max</span>
+            <span class="badge text-bg-info ms-2" th:if="${consultaActual != null}" th:text="${consultaActual.estado}">ABIERTA</span>
+        </div>
+        <div>
+            <a th:href="@{/veterinario/historia/{id}(id=${mascota.id})}" class="btn btn-sm btn-outline-dark">
+                <i class="bi bi-journal-medical me-1"></i>Ver Historia Clínica Completa
+            </a>
+        </div>
+    </div>
+
+    <!-- Banner Rojo de Alergias (RN-02) -->
+    <div th:replace="~{fragments/modales :: alertaAlergias(${mascota.alergias})}"></div>
+
+    <!-- Resumen de Signos Vitales -->
+    <div class="card mb-3">
+        <div class="card-body py-2 d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <span class="text-muted small">Edad:</span> <strong th:text="${mascota.edadCalculada}">3 años</strong> |
+                <span class="text-muted small">Peso:</span>
+                <strong th:text="${(consultaActual != null and consultaActual.signosVitales != null ? consultaActual.signosVitales.pesoKg : mascota.pesoKg) + ' kg'}">28 kg</strong> |
+                <span class="text-muted small">Temperatura:</span>
+                <strong th:text="${consultaActual != null and consultaActual.signosVitales != null ? consultaActual.signosVitales.temperatura + ' °C' : 'Pendiente'}">38.5 °C</strong> |
+                <span class="text-muted small">FC / FR:</span>
+                <strong th:text="${consultaActual != null and consultaActual.signosVitales != null ? (consultaActual.signosVitales.frecuenciaCardiaca + ' lpm / ' + consultaActual.signosVitales.frecuenciaRespiratoria + ' rpm') : 'N/D'}">90 lpm</strong>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalSignosVitales">
+                <i class="bi bi-activity me-1"></i>Registrar Signos Vitales (HU-032)
+            </button>
+        </div>
+    </div>
+
+    <!-- Pestañas Bootstrap de Atención Clínica -->
+    <ul class="nav nav-tabs mb-3" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link" th:classappend="${tab == 'consulta' ? 'active fw-bold' : ''}"
+               th:href="@{/veterinario/atender/{id}(id=${cita.id}, tab='consulta')}">
+                <i class="bi bi-file-medical me-1"></i>1. Consulta y Cierre
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" th:classappend="${tab == 'laboratorio' ? 'active fw-bold' : ''}"
+               th:href="@{/veterinario/atender/{id}(id=${cita.id}, tab='laboratorio')}">
+                <i class="bi bi-eyedropper me-1"></i>2. Laboratorio
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" th:classappend="${tab == 'formula' ? 'active fw-bold' : ''}"
+               th:href="@{/veterinario/atender/{id}(id=${cita.id}, tab='formula')}">
+                <i class="bi bi-capsule me-1"></i>3. Fórmula Médica (RN-02)
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" th:classappend="${tab == 'vacunacion' ? 'active fw-bold' : ''}"
+               th:href="@{/veterinario/atender/{id}(id=${cita.id}, tab='vacunacion')}">
+                <i class="bi bi-shield-plus me-1"></i>4. Vacunación (RN-01)
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" th:classappend="${tab == 'hospitalizacion' ? 'active fw-bold' : ''}"
+               th:href="@{/veterinario/atender/{id}(id=${cita.id}, tab='hospitalizacion')}">
+                <i class="bi bi-hospital me-1"></i>5. Hospitalización
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" th:classappend="${tab == 'adjuntos' ? 'active fw-bold' : ''}"
+               th:href="@{/veterinario/atender/{id}(id=${cita.id}, tab='adjuntos')}">
+                <i class="bi bi-paperclip me-1"></i>6. Adjuntos
+            </a>
+        </li>
+    </ul>
+
+    <!-- TAB 1: CONSULTA -->
+    <div th:if="${tab == 'consulta' and consultaActual != null}" class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Registro Clínico de la Consulta (HU-033 / HU-035)</span>
+            <form th:if="${consultaActual.estado == 'ABIERTA'}"
+                  th:action="@{/veterinario/consultas/{id}/cerrar(id=${consultaActual.id})}" method="post">
+                <input type="hidden" name="citaId" th:value="${cita.id}">
+                <button type="submit" class="btn btn-sm btn-danger">
+                    <i class="bi bi-lock-fill me-1"></i>Cerrar Consulta (Inmutable)
+                </button>
+            </form>
+        </div>
+        <div class="card-body">
+            <form th:if="${consultaActual.estado == 'ABIERTA'}"
+                  th:action="@{/veterinario/consultas/{id}/guardar(id=${consultaActual.id})}" method="post">
+                <input type="hidden" name="citaId" th:value="${cita.id}">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Anamnesis</label>
+                        <textarea name="anamnesis" rows="3" class="form-control" th:text="${consultaActual.anamnesis}"></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Examen Físico</label>
+                        <textarea name="examenFisico" rows="3" class="form-control" th:text="${consultaActual.examenFisico}"></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold text-danger">Diagnóstico Presuntivo / Definitivo (Obligatorio para cerrar)</label>
+                        <textarea name="diagnostico" rows="3" class="form-control" required th:text="${consultaActual.diagnostico}"></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Plan Terapéutico</label>
+                        <textarea name="plan" rows="3" class="form-control" th:text="${consultaActual.plan}"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-vc-primary">
+                            <i class="bi bi-save me-1"></i>Guardar Evolución de Consulta
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Si está cerrada, solo permite Notas Aclaratorias -->
+            <div th:if="${consultaActual.estado == 'CERRADA'}">
+                <div class="alert alert-secondary">
+                    <i class="bi bi-lock me-1"></i> Esta consulta fue cerrada y es inmutable (HU-035). Solo admite notas aclaratorias.
+                </div>
+                <p><strong>Anamnesis:</strong> <span th:text="${consultaActual.anamnesis}"></span></p>
+                <p><strong>Examen Físico:</strong> <span th:text="${consultaActual.examenFisico}"></span></p>
+                <p><strong>Diagnóstico:</strong> <span th:text="${consultaActual.diagnostico}"></span></p>
+                <p><strong>Plan:</strong> <span th:text="${consultaActual.plan}"></span></p>
+
+                <hr>
+                <h6>Agregar Nota Aclaratoria</h6>
+                <form th:action="@{/veterinario/consultas/{id}/nota-aclaratoria(id=${consultaActual.id})}" method="post" class="row g-2">
+                    <input type="hidden" name="citaId" th:value="${cita.id}">
+                    <div class="col-md-9">
+                        <input type="text" name="notaAclaratoria" class="form-control" placeholder="Escribe la aclaración clínica..." required>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-outline-primary w-100">Agregar Nota</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: LABORATORIO -->
+    <div th:if="${tab == 'laboratorio' and consultaActual != null}" class="card">
+        <div class="card-header">Solicitar Orden de Laboratorio (HU-041)</div>
+        <div class="card-body">
+            <form th:action="@{/veterinario/laboratorio/solicitar}" method="post" class="row g-3 mb-4">
+                <input type="hidden" name="consultaId" th:value="${consultaActual.id}">
+                <input type="hidden" name="citaId" th:value="${cita.id}">
+                <input type="hidden" name="mascotaId" th:value="${mascota.id}">
+                <div class="col-md-6">
+                    <label class="form-label">Examen Solicitado</label>
+                    <input type="text" name="examen" class="form-control" placeholder="Ej: Cuadro hemático completo, Química sanguínea" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Prioridad</label>
+                    <select name="prioridad" class="form-select">
+                        <option value="NORMAL">NORMAL</option>
+                        <option value="URGENTE">URGENTE</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-vc-primary w-100">Solicitar</button>
+                </div>
+            </form>
+
+            <h6>Órdenes de esta Consulta</h6>
+            <table class="table table-sm table-bordered">
+                <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Examen</th>
+                    <th>Prioridad</th>
+                    <th>Estado</th>
+                    <th>Resultado</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="o : ${consultaActual.ordenesLaboratorio}">
+                    <td th:text="${o.id}">LAB-01</td>
+                    <td th:text="${o.examen}">Hemograma</td>
+                    <td><span class="badge" th:classappend="${o.prioridad == 'URGENTE' ? 'text-bg-danger' : 'text-bg-secondary'}" th:text="${o.prioridad}">NORMAL</span></td>
+                    <td th:text="${o.estado}">PENDIENTE</td>
+                    <td th:text="${o.resultado != null ? o.resultado : 'En proceso'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- TAB 3: FÓRMULA MÉDICA (RN-02) -->
+    <div th:if="${tab == 'formula' and consultaActual != null}" class="card">
+        <div class="card-header">Emitir Fórmula Médica con Validación de Alergias (HU-045 / RN-02)</div>
+        <div class="card-body">
+            <form th:action="@{/veterinario/formulas/emitir}" method="post" class="row g-3 mb-4">
+                <input type="hidden" name="consultaId" th:value="${consultaActual.id}">
+                <input type="hidden" name="citaId" th:value="${cita.id}">
+                <input type="hidden" name="mascotaId" th:value="${mascota.id}">
+                <div class="col-md-4">
+                    <label class="form-label">Medicamento del Catálogo</label>
+                    <select name="medicamentoId" class="form-select" required>
+                        <option th:each="m : ${medicamentos}" th:value="${m.id}"
+                                th:text="${m.nombre + ' (' + m.presentacion + ') - Stock: ' + m.stockTotal}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Dosis</label>
+                    <input type="text" name="dosis" value="1 tableta" class="form-control" required>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Frecuencia</label>
+                    <input type="text" name="frecuencia" value="Cada 12 horas" class="form-control" required>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Duración (días)</label>
+                    <input type="number" name="duracionDias" value="5" min="1" class="form-control" required>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Cantidad Total</label>
+                    <input type="number" name="cantidad" value="10" min="1" class="form-control" required>
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label">Observaciones / Recomendaciones</label>
+                    <input type="text" name="observaciones" class="form-control" placeholder="Administrar con alimento">
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" name="confirmarAlergia" value="true" id="chkAlergia">
+                        <label class="form-check-label small text-danger fw-semibold" for="chkAlergia">
+                            Confirmar bajo criterio médico si coincide con alergia (RN-02)
+                        </label>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-vc-primary">
+                        <i class="bi bi-file-earmark-medical me-1"></i>Emitir Fórmula (Vigencia 30 días)
+                    </button>
+                </div>
+            </form>
+
+            <h6>Fórmulas Emitidas en esta Consulta</h6>
+            <div th:each="f : ${consultaActual.formulas}" class="border rounded p-2 mb-2 bg-light">
+                <div class="d-flex justify-content-between">
+                    <strong th:text="${'Fórmula ' + f.id + ' (' + f.estado + ')'}">FORM-001</strong>
+                    <span class="small text-muted" th:text="${'Vigente hasta: ' + f.vigenteHasta}"></span>
+                </div>
+                <ul class="mb-0 small">
+                    <li th:each="it : ${f.items}" th:text="${it.nombre + ' - ' + it.dosis + ' (' + it.frecuencia + ') x ' + it.cantidad + ' uds'}"></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 4: VACUNACIÓN (RN-01) -->
+    <div th:if="${tab == 'vacunacion'}" class="card">
+        <div class="card-header">Aplicar Vacuna según Esquema por Especie (HU-037 / RN-01)</div>
+        <div class="card-body">
+            <form th:action="@{/veterinario/vacunas/aplicar}" method="post" class="row g-3 mb-4">
+                <input type="hidden" name="mascotaId" th:value="${mascota.id}">
+                <input type="hidden" name="citaId" th:value="${cita.id}">
+                <div class="col-md-5">
+                    <label class="form-label">Vacuna del Esquema (<span th:text="${mascota.especie}"></span>)</label>
+                    <select name="vacuna" class="form-select" required>
+                        <option th:each="esq : ${esquemas}" th:value="${esq.vacuna}"
+                                th:text="${esq.vacuna + ' (' + esq.numeroDosis + ' dosis cada ' + esq.intervaloDias + ' días)'}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Dosis #</label>
+                    <input type="number" name="dosis" value="1" min="1" class="form-control" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Lote Biológico</label>
+                    <input type="text" name="lote" value="BIO-2026-X" class="form-control" required>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-vc-primary w-100">Aplicar</button>
+                </div>
+            </form>
+
+            <h6>Historial de Vacunas Aplicadas</h6>
+            <table class="table table-sm table-bordered">
+                <thead class="table-light">
+                <tr>
+                    <th>Vacuna</th>
+                    <th>Dosis</th>
+                    <th>Lote</th>
+                    <th>Fecha Aplicación</th>
+                    <th>Próxima Dosis Calculada (RN-01)</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="v : ${historia.vacunas}">
+                    <td class="fw-semibold" th:text="${v.vacuna}">Vacuna</td>
+                    <td th:text="${v.dosis}">1</td>
+                    <td th:text="${v.lote}">LOTE</td>
+                    <td th:text="${v.fechaAplicacion}">2026-11-05</td>
+                    <td class="fw-bold text-primary" th:text="${v.proximaDosis != null ? v.proximaDosis : 'Esquema Completo'}">2026-11-26</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- TAB 5: HOSPITALIZACIÓN -->
+    <div th:if="${tab == 'hospitalizacion'}" class="card">
+        <div class="card-header">Ordenar Hospitalización en Cubículo (HU-047)</div>
+        <div class="card-body">
+            <form th:action="@{/veterinario/hospitalizaciones/ingresar}" method="post" class="row g-3">
+                <input type="hidden" name="mascotaId" th:value="${mascota.id}">
+                <input type="hidden" name="citaId" th:value="${cita.id}">
+                <div class="col-md-3">
+                    <label class="form-label">Cubículo Asignado</label>
+                    <select name="cubiculo" class="form-select" required>
+                        <option th:each="cub : ${cubiculos}" th:value="${cub}" th:text="${cub}"></option>
+                    </select>
+                </div>
+                <div class="col-md-7">
+                    <label class="form-label">Motivo de Hospitalización y Plan de Cuidados</label>
+                    <input type="text" name="motivo" class="form-control" placeholder="Ej: Deshidratación moderada, fluidoterapia IV" required>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-vc-primary w-100">Hospitalizar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TAB 6: ADJUNTOS -->
+    <div th:if="${tab == 'adjuntos'}" class="card">
+        <div class="card-header">Adjuntar Archivos Clínicos (PDF, JPG, PNG &lt;= 5 MB - HU-040)</div>
+        <div class="card-body">
+            <form th:action="@{/veterinario/historia/{id}/adjuntos(id=${mascota.id})}"
+                  method="post" enctype="multipart/form-data" class="row g-3 mb-3">
+                <input type="hidden" name="consultaId" th:value="${consultaActual != null ? consultaActual.id : ''}">
+                <input type="hidden" name="citaId" th:value="${cita.id}">
+                <div class="col-md-5">
+                    <label class="form-label">Descripción</label>
+                    <input type="text" name="descripcion" class="form-control" placeholder="Radiografía torácica / Ecografía" required>
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label">Archivo (PDF, JPG o PNG)</label>
+                    <input type="file" name="archivo" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-vc-primary w-100">Subir</button>
+                </div>
+            </form>
+
+            <ul class="list-group">
+                <li th:each="adj : ${historia.adjuntos}" class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <i class="bi bi-file-earmark-medical me-2 text-primary"></i>
+                        <strong th:text="${adj.nombreArchivo}">archivo.pdf</strong>
+                        <span class="text-muted small ms-2" th:text="${adj.descripcion}"></span>
+                    </div>
+                    <span class="badge text-bg-light border" th:text="${adj.tipoContenido}">application/pdf</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Modal Signos Vitales -->
+    <div class="modal fade" id="modalSignosVitales" tabindex="-1">
+        <div class="modal-dialog">
+            <form th:action="@{/auxiliar/signos-vitales}" method="post" class="modal-content">
+                <input type="hidden" name="consultaId" th:value="${consultaActual != null ? consultaActual.id : ''}">
+                <input type="hidden" name="citaId" th:value="${cita.id}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Registrar Signos Vitales (HU-032)</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label">Peso (kg)</label>
+                            <input type="number" step="0.1" name="pesoKg" th:value="${mascota.pesoKg}" class="form-control" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Temperatura (°C: 35-43)</label>
+                            <input type="number" step="0.1" name="temperatura" value="38.5" class="form-control" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Frec. Cardíaca (lpm)</label>
+                            <input type="number" name="frecuenciaCardiaca" value="95" class="form-control" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Frec. Respiratoria (rpm)</label>
+                            <input type="number" name="frecuenciaRespiratoria" value="24" class="form-control" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="submit" class="btn btn-vc-primary">Guardar Signos</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

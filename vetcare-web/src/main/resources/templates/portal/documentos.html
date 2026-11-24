@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Fórmulas y Exámenes</title>
+</head>
+<body>
+<div layout:fragment="contenido">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <a th:href="@{/portal/mi-panel}" class="btn btn-sm btn-outline-secondary me-2">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+            <span class="h4 fw-bold mb-0" th:text="${'Documentos Clínicos Publicados: ' + mascota.nombre}">Documentos</span>
+        </div>
+        <button type="button" class="btn btn-sm btn-vc-primary" onclick="imprimirDocumento()">
+            <i class="bi bi-printer me-1"></i>Imprimir (HU-050)
+        </button>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">Fórmulas Médicas Emitidas</div>
+                <div class="card-body">
+                    <div th:each="f : ${documentos.formulas}" class="border rounded p-3 mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <strong th:text="${f.id}">FORM-001</strong>
+                            <span class="badge text-bg-success" th:text="${f.estado}">VIGENTE</span>
+                        </div>
+                        <small class="text-muted d-block mb-2" th:text="${'Vigente hasta: ' + f.vigenteHasta}"></small>
+                        <ul class="small mb-0">
+                            <li th:each="it : ${f.items}" th:text="${it.nombre + ' - ' + it.dosis + ' (' + it.frecuencia + ') x ' + it.cantidad + ' uds'}"></li>
+                        </ul>
+                    </div>
+                    <p th:if="${#lists.isEmpty(documentos.formulas)}" class="text-muted mb-0">Sin fórmulas médicas publicadas.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">Resultados de Laboratorio</div>
+                <div class="card-body">
+                    <div th:each="ol : ${documentos.resultadosLaboratorio}" class="border rounded p-3 mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <strong th:text="${ol.examen}">Examen</strong>
+                            <span class="badge text-bg-info" th:text="${ol.estado}">COMPLETADA</span>
+                        </div>
+                        <p class="small mb-0" th:text="${ol.resultado != null ? ol.resultado : 'En análisis'}"></p>
+                    </div>
+                    <p th:if="${#lists.isEmpty(documentos.resultadosLaboratorio)}" class="text-muted mb-0">Sin resultados de laboratorio publicados.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

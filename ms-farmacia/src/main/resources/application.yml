@@ -1,0 +1,36 @@
+spring:
+  config:
+    import: "optional:file:../.env[.properties],optional:file:./.env[.properties]"
+  application:
+    name: ms-farmacia
+  mongodb:
+    uri: ${MONGODB_URI}
+    database: vetcare_farmacia
+  data:
+    mongodb:
+      uri: ${MONGODB_URI}
+      database: vetcare_farmacia
+      auto-index-creation: true
+server:
+  port: ${PORT:8084}
+jwt:
+  secret: ${JWT_SECRET}
+  expiracion-minutos: 480
+services:
+  pacientes.url: ${PACIENTES_URL:http://localhost:8081}
+  agenda.url: ${AGENDA_URL:http://localhost:8082}
+  historia.url: ${HISTORIA_URL:http://localhost:8083}
+  farmacia.url: ${FARMACIA_URL:http://localhost:8084}
+  facturacion.url: ${FACTURACION_URL:http://localhost:8085}
+app:
+  descripcion: "Microservicio de Farmacia, Inventario FEFO (RN-04), Despachos con Fórmula Vigente (RN-02) y Proveedores (HU-051 a HU-060)"
+  datos-semilla: ${DATOS_SEMILLA:true}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+

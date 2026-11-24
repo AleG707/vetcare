@@ -1,0 +1,40 @@
+server:
+  port: ${PORT:8080}
+  servlet:
+    session:
+      timeout: 8h
+
+spring:
+  application:
+    name: vetcare-web
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+  thymeleaf:
+    cache: false
+    encoding: UTF-8
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+services:
+  pacientes: ${MS_PACIENTES_URL:http://localhost:8081}
+  agenda: ${MS_AGENDA_URL:http://localhost:8082}
+  historia: ${MS_HISTORIA_URL:http://localhost:8083}
+  farmacia: ${MS_FARMACIA_URL:http://localhost:8084}
+  facturacion: ${MS_FACTURACION_URL:http://localhost:8085}
+
+app:
+  datos-semilla: ${DATOS_SEMILLA:true}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+

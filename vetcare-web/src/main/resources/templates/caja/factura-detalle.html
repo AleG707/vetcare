@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Detalle e Impresión de Factura</title>
+</head>
+<body>
+<div layout:fragment="contenido">
+    <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+        <div>
+            <a th:href="@{/caja/facturas}" class="btn btn-sm btn-outline-secondary me-2">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+            <span class="h4 fw-bold mb-0" th:text="${'Factura ' + factura.numero}">FAC-0001</span>
+            <span class="ms-2" th:replace="~{fragments/badges :: badgeEstadoFactura(${factura.estado})}"></span>
+        </div>
+        <div class="d-flex gap-2">
+            <form th:action="@{/caja/facturas/{id}/enviar(id=${factura.id})}" method="post" class="m-0">
+                <button type="submit" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-envelope-paper me-1"></i>Enviar por Correo (HU-070)
+                </button>
+            </form>
+            <button type="button" class="btn btn-sm btn-vc-primary" onclick="imprimirDocumento()">
+                <i class="bi bi-printer me-1"></i>Imprimir / PDF
+            </button>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card p-3">
+                <div class="d-flex justify-content-between border-bottom pb-3 mb-3">
+                    <div>
+                        <h4 class="fw-bold text-primary mb-0">Clínica Veterinaria VetCare SDD</h4>
+                        <small class="text-muted">NIT: 901.555.888-1 | Atención Clínica, Farmacia y Spa</small>
+                    </div>
+                    <div class="text-end">
+                        <h5 class="fw-bold mb-0" th:text="${factura.numero}">FAC-0001</h5>
+                        <small class="text-muted" th:text="${factura.fechaEmision}">Fecha</small>
+                    </div>
+                </div>
+
+                <div class="row mb-3 small">
+                    <div class="col-6">
+                        <strong>Cliente / Propietario:</strong> <span th:text="${factura.propietarioNombre}"></span><br>
+                        <strong>Correo:</strong> <span th:text="${factura.propietarioCorreo}"></span>
+                    </div>
+                    <div class="col-6 text-end">
+                        <strong>Paciente:</strong> <span th:text="${factura.mascotaNombre + ' (' + factura.mascotaCodigo + ')'}"></span><br>
+                        <strong>Estado:</strong> <span class="fw-bold" th:text="${factura.estado}"></span>
+                    </div>
+                </div>
+
+                <table class="table table-bordered table-sm align-middle mb-3">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Servicio</th>
+                        <th>Descripción</th>
+                        <th class="text-center">Cant.</th>
+                        <th class="text-end">V. Unitario</th>
+                        <th class="text-end">IVA</th>
+                        <th class="text-end">Subtotal</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="it : ${factura.items}">
+                        <td th:text="${it.tipo}">CONSULTA</td>
+                        <td th:text="${it.descripcion}">Detalle</td>
+                        <td class="text-center" th:text="${it.cantidad}">1</td>
+                        <td class="text-end" th:text="${'$ ' + it.valorUnitario}">$ 60000</td>
+                        <td class="text-end" th:text="${'$ ' + it.iva}">$ 0</td>
+                        <td class="text-end fw-semibold" th:text="${'$ ' + it.subtotal}">$ 60000</td>
+                    </tr>
+                    </tbody>
+                </table>
+
+                <div class="row justify-content-end">
+                    <div class="col-md-6">
+                        <table class="table table-sm table-borderless mb-0">
+                            <tr>
+                                <td class="text-end">Subtotal:</td>
+                                <td class="text-end fw-semibold" th:text="${'$ ' + factura.subtotal}"></td>
+                            </tr>
+                            <tr>
+                                <td class="text-end" th:text="${'Descuento (' + factura.descuentoPct + '%):'}">Descuento:</td>
+                                <td class="text-end text-danger" th:text="${'- $ ' + factura.valorDescuento}"></td>
+                            </tr>
+                            <tr>
+                                <td class="text-end">IVA Total:</td>
+                                <td class="text-end" th:text="${'$ ' + factura.iva}"></td>
+                            </tr>
+                            <tr class="border-top fs-5">
+                                <td class="text-end fw-bold">TOTAL:</td>
+                                <td class="text-end fw-bold text-primary" th:text="${'$ ' + factura.total}"></td>
+                            </tr>
+                            <tr>
+                                <td class="text-end text-success">Total Pagado / Abonado:</td>
+                                <td class="text-end text-success fw-semibold" th:text="${'$ ' + factura.totalPagado}"></td>
+                            </tr>
+                            <tr>
+                                <td class="text-end text-danger fw-bold">Saldo Pendiente:</td>
+                                <td class="text-end text-danger fw-bold" th:text="${'$ ' + factura.saldoPendiente}"></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel de Cobro, Descuento y Anulación -->
+        <div class="col-lg-4 no-print">
+            <!-- Registrar Pago o Abono (HU-064 / HU-068) -->
+            <div class="card mb-3" th:if="${factura.estado != 'PAGADA' and factura.estado != 'ANULADA'}">
+                <div class="card-header">Registrar Pago o Abono Mixto (HU-064 / HU-068)</div>
+                <div class="card-body">
+                    <form th:action="@{/caja/facturas/{id}/pagos(id=${factura.id})}" method="post" class="row g-2">
+                        <div class="col-12">
+                            <label class="form-label">Medio de Pago</label>
+                            <select name="medio" class="form-select" required>
+                                <option value="EFECTIVO">EFECTIVO</option>
+                                <option value="TARJETA">TARJETA</option>
+                                <option value="TRANSFERENCIA">TRANSFERENCIA</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Valor a Pagar / Abonar ($)</label>
+                            <input type="number" step="100" min="1" name="valor" th:value="${factura.saldoPendiente}" class="form-control" required>
+                        </div>
+                        <div class="col-12 mt-2">
+                            <button type="submit" class="btn btn-vc-primary w-100">Registrar Pago</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Aplicar Descuento (HU-063) -->
+            <div class="card mb-3" th:if="${factura.estado == 'PENDIENTE'}">
+                <div class="card-header">Aplicar Descuento (HU-063)</div>
+                <div class="card-body">
+                    <form th:action="@{/caja/facturas/{id}/descuento(id=${factura.id})}" method="post" class="row g-2">
+                        <div class="col-8">
+                            <input type="number" step="0.5" min="0" max="100" name="descuentoPct"
+                                   th:value="${factura.descuentoPct}" class="form-control" placeholder="% Descuento" required>
+                        </div>
+                        <div class="col-4">
+                            <button type="submit" class="btn btn-outline-primary w-100">Aplicar</button>
+                        </div>
+                        <small class="text-muted">&gt; 20% requiere rol ADMINISTRADOR.</small>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Anular Factura (HU-065) -->
+            <div class="card" th:if="${factura.estado != 'ANULADA'}">
+                <div class="card-header text-danger">Anular Factura y Liberar Ítems (HU-065)</div>
+                <div class="card-body">
+                    <form th:action="@{/caja/facturas/{id}/anular(id=${factura.id})}" method="post" class="row g-2">
+                        <div class="col-12">
+                            <input type="text" name="motivo" class="form-control" placeholder="Motivo obligatorio de anulación..." required>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-outline-danger btn-sm w-100">Anular Factura</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

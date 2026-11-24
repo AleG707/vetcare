@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Toma de Signos Vitales</title>
+</head>
+<body>
+<div layout:fragment="contenido">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0"><i class="bi bi-activity text-info me-2"></i>Toma de Signos Vitales en Triage (HU-032)</h4>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">Pacientes en Sala de Espera Hoy</div>
+                <div class="card-body">
+                    <div th:each="c : ${citasEnEspera}" class="border rounded p-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong th:text="${c.mascotaNombre + ' (' + c.mascotaCodigo + ')'}">Max</strong>
+                            <span class="badge text-bg-warning" th:text="${c.hora}">09:00</span>
+                        </div>
+                        <form th:action="@{/auxiliar/signos-vitales}" method="post" class="row g-2">
+                            <input type="hidden" name="citaId" th:value="${c.id}">
+                            <div class="col-3">
+                                <label class="form-label small">Peso (kg)</label>
+                                <input type="number" step="0.1" name="pesoKg" value="15.0" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="col-3">
+                                <label class="form-label small">Temp (°C)</label>
+                                <input type="number" step="0.1" name="temperatura" value="38.5" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="col-3">
+                                <label class="form-label small">FC (lpm)</label>
+                                <input type="number" name="frecuenciaCardiaca" value="90" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="col-3">
+                                <label class="form-label small">FR (rpm)</label>
+                                <input type="number" name="frecuenciaRespiratoria" value="24" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="col-12 mt-2">
+                                <button type="submit" class="btn btn-sm btn-vc-primary w-100">Registrar Signos Vitales</button>
+                            </div>
+                        </form>
+                    </div>
+                    <p th:if="${#lists.isEmpty(citasEnEspera)}" class="text-muted mb-0">No hay citas en espera pendientes de triage.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">Consultas Abiertas en Curso</div>
+                <div class="card-body">
+                    <div th:each="con : ${consultasAbiertas}" class="border rounded p-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong th:text="${con.mascotaNombre + ' (Consulta ' + con.id + ')'}">Max</strong>
+                            <span class="badge text-bg-info">ABIERTA</span>
+                        </div>
+                        <form th:action="@{/auxiliar/signos-vitales}" method="post" class="row g-2">
+                            <input type="hidden" name="consultaId" th:value="${con.id}">
+                            <div class="col-3">
+                                <label class="form-label small">Peso (kg)</label>
+                                <input type="number" step="0.1" name="pesoKg"
+                                       th:value="${con.signosVitales != null ? con.signosVitales.pesoKg : 15.0}"
+                                       class="form-control form-control-sm" required>
+                            </div>
+                            <div class="col-3">
+                                <label class="form-label small">Temp (°C)</label>
+                                <input type="number" step="0.1" name="temperatura"
+                                       th:value="${con.signosVitales != null ? con.signosVitales.temperatura : 38.5}"
+                                       class="form-control form-control-sm" required>
+                            </div>
+                            <div class="col-3">
+                                <label class="form-label small">FC (lpm)</label>
+                                <input type="number" name="frecuenciaCardiaca" value="95" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="col-3">
+                                <label class="form-label small">FR (rpm)</label>
+                                <input type="number" name="frecuenciaRespiratoria" value="24" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="col-12 mt-2">
+                                <button type="submit" class="btn btn-sm btn-outline-primary w-100">Actualizar Signos</button>
+                            </div>
+                        </form>
+                    </div>
+                    <p th:if="${#lists.isEmpty(consultasAbiertas)}" class="text-muted mb-0">No hay consultas abiertas actualmente.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

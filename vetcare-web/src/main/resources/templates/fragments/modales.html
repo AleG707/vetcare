@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="alertaAlergias(alergias)" th:if="${alergias != null and !alergias.isEmpty()}" class="alergia-banner mb-3">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    <strong>ALERTA DE ALERGIAS REGISTRADAS (RN-02):</strong>
+    <span th:each="al, st : ${alergias}" th:text="${al + (!st.last ? ', ' : '')}">Alergia</span>
+</div>
+</body>
+</html>
+

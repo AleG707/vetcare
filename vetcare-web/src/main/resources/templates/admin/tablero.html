@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Tablero de Indicadores Administrativos</title>
+</head>
+<body>
+<div layout:fragment="contenido">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0"><i class="bi bi-bar-chart-line text-primary me-2"></i>Tablero Administrativo e Indicadores Clínicos (HU-069 / HU-072 / HU-073)</h4>
+        <form method="get" th:action="@{/admin/tablero}" class="d-flex gap-2 align-items-center">
+            <input type="date" name="desde" th:value="${desde}" class="form-control form-control-sm">
+            <span>a</span>
+            <input type="date" name="hasta" th:value="${hasta}" class="form-control form-control-sm">
+            <button type="submit" class="btn btn-sm btn-vc-primary">Filtrar Período</button>
+        </form>
+    </div>
+
+    <!-- Tarjetas de KPIs Principales -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-start border-4 border-success p-3">
+                <span class="text-muted small">Ingresos Totales Recaudados</span>
+                <h3 class="fw-bold text-success mb-0"
+                    th:text="${tablero.facturacion != null ? '$ ' + tablero.facturacion.ingresosTotales : '$ 0'}">$ 0</h3>
+                <small class="text-muted" th:text="${tablero.facturacion != null ? tablero.facturacion.facturasPagadas + ' facturas pagadas' : ''}"></small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-start border-4 border-primary p-3">
+                <span class="text-muted small">Total Citas en el Período</span>
+                <h3 class="fw-bold text-primary mb-0" th:text="${reporteCitas.totalCitasPeriodo}">0</h3>
+                <small class="text-muted" th:text="${reporteCitas.citasAtendidas + ' atendidas / ' + reporteCitas.citasEnEspera + ' en espera'}"></small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-start border-4 border-info p-3">
+                <span class="text-muted small">Consultas y Hospitalización</span>
+                <h3 class="fw-bold text-info mb-0" th:text="${reporteClinico.consultasPeriodo}">0</h3>
+                <small class="text-muted" th:text="${reporteClinico.hospitalizacionesActivas + ' hospitalizados activos'}"></small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-start border-4 border-warning p-3">
+                <span class="text-muted small">Despachos y Alertas Farmacia</span>
+                <h3 class="fw-bold text-warning mb-0" th:text="${reporteFarmacia.despachosPeriodo}">0</h3>
+                <small class="text-danger fw-semibold" th:text="${reporteFarmacia.medicamentosEnAlertaStock + ' medicamentos bajo mínimo'}"></small>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2 Gráficas Chart.js -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">Gráfica 1: Distribución de Citas por Estado (Chart.js)</div>
+                <div class="card-body">
+                    <canvas id="chartCitasEstado" height="220"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">Gráfica 2: Indicadores Clínicos y Farmacia del Período (Chart.js)</div>
+                <div class="card-body">
+                    <canvas id="chartIndicadoresClinica" height="220"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de Ocupación por Veterinario (HU-073) -->
+    <div class="card">
+        <div class="card-header">Ocupación de Cupos Diarios por Profesional (HU-073 / RN-03)</div>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>ID Profesional</th>
+                    <th>Nombre</th>
+                    <th>Cupos Diarios Configurados</th>
+                    <th>Citas Programadas / Usadas</th>
+                    <th>% Ocupación</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="oc : ${reporteCitas.ocupacionPorVeterinario}">
+                    <td class="fw-semibold" th:text="${oc.veterinarioId}">V-01</td>
+                    <td th:text="${oc.veterinarioNombre}">Dr. Vargas</td>
+                    <td th:text="${oc.cuposDiarios}">8</td>
+                    <td th:text="${oc.cuposUsados}">2</td>
+                    <td>
+                        <span class="badge text-bg-primary" th:text="${oc.porcentajeOcupacion + ' %'}">25 %</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<th:block layout:fragment="scripts">
+    <script th:inline="javascript">
+        const citasAtendidas = /*[[${reporteCitas.citasAtendidas}]]*/ 1;
+        const citasEnEspera = /*[[${reporteCitas.citasEnEspera}]]*/ 1;
+        const citasCanceladas = /*[[${reporteCitas.citasCanceladas}]]*/ 0;
+        const serviciosPeluqueria = /*[[${reporteCitas.serviciosPeluqueria}]]*/ 1;
+
+        const ctxCitas = document.getElementById('chartCitasEstado');
+        if (ctxCitas) {
+            new Chart(ctxCitas, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Atendidas', 'En Espera / Confirmadas', 'Canceladas', 'Peluquería'],
+                    datasets: [{
+                        data: [citasAtendidas, citasEnEspera, citasCanceladas, serviciosPeluqueria],
+                        backgroundColor: ['#16A34A', '#0284C7', '#DC2626', '#2A8C82']
+                    }]
+                }
+            });
+        }
+
+        const totalConsultas = /*[[${reporteClinico.consultasPeriodo}]]*/ 1;
+        const hospActivas = /*[[${reporteClinico.hospitalizacionesActivas}]]*/ 0;
+        const totalDespachos = /*[[${reporteFarmacia.despachosPeriodo}]]*/ 0;
+        const alertasStock = /*[[${reporteFarmacia.medicamentosEnAlertaStock}]]*/ 1;
+
+        const ctxClinica = document.getElementById('chartIndicadoresClinica');
+        if (ctxClinica) {
+            new Chart(ctxClinica, {
+                type: 'bar',
+                data: {
+                    labels: ['Consultas Médicas', 'Hospitalizados Activos', 'Despachos Farmacia', 'Alertas Stock Mínimo'],
+                    datasets: [{
+                        label: 'Cantidad en el Período',
+                        data: [totalConsultas, hospActivas, totalDespachos, alertasStock],
+                        backgroundColor: ['#2A8C82', '#0284C7', '#16A34A', '#EA580C']
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+    </script>
+</th:block>
+</body>
+</html>
+

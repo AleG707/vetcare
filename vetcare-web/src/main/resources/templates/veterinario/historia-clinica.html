@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Historia Clínica Cronológica</title>
+</head>
+<body>
+<div layout:fragment="contenido">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <a th:href="@{/recepcion/mascotas/{id}(id=${mascota.id})}" class="btn btn-sm btn-outline-secondary me-2">
+                <i class="bi bi-arrow-left"></i> Ficha Mascota
+            </a>
+            <span class="h4 fw-bold mb-0" th:text="${'Historia Clínica: ' + mascota.nombre + ' (' + mascota.codigo + ')'}">HC</span>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-dark" onclick="imprimirDocumento()">
+            <i class="bi bi-printer me-1"></i>Imprimir Historia
+        </button>
+    </div>
+
+    <div th:replace="~{fragments/modales :: alertaAlergias(${mascota.alergias})}"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="bi bi-clock-history me-1 text-primary"></i>Línea de Tiempo de Consultas Médicas (HU-034 - Más reciente primero)
+                </div>
+                <div class="card-body">
+                    <div class="timeline-clinica" th:if="${!#lists.isEmpty(historia.consultas)}">
+                        <div class="timeline-item card mb-3 p-3" th:each="c : ${historia.consultas}">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <strong th:text="${'Consulta ' + c.id}">CONS-001</strong>
+                                    <span class="text-muted small ms-2" th:text="${c.fecha}">Fecha</span>
+                                    <span class="text-muted small ms-2" th:text="${'Dr(a): ' + c.veterinarioNombre}">Vet</span>
+                                </div>
+                                <span class="badge" th:classappend="${c.estado == 'CERRADA' ? 'text-bg-secondary' : 'text-bg-success'}"
+                                      th:text="${c.estado}">CERRADA</span>
+                            </div>
+                            <p class="mb-1"><strong>Diagnóstico:</strong> <span th:text="${c.diagnostico}"></span></p>
+                            <p class="mb-1 small"><strong>Anamnesis / Examen:</strong> <span th:text="${c.anamnesis + ' / ' + c.examenFisico}"></span></p>
+                            <p class="mb-1 small"><strong>Plan:</strong> <span th:text="${c.plan}"></span></p>
+
+                            <!-- Notas Aclaratorias -->
+                            <div th:if="${c.notasAclaratorias != null and !c.notasAclaratorias.isEmpty()}" class="mt-2 p-2 bg-light rounded small">
+                                <strong>Notas aclaratorias:</strong>
+                                <ul class="mb-0">
+                                    <li th:each="na : ${c.notasAclaratorias}" th:text="${na.texto + ' (' + na.autorNombre + ')'}"></li>
+                                </ul>
+                            </div>
+
+                            <!-- Órdenes de Laboratorio -->
+                            <div th:if="${c.ordenesLaboratorio != null and !c.ordenesLaboratorio.isEmpty()}" class="mt-2 small">
+                                <strong class="text-info"><i class="bi bi-eyedropper me-1"></i>Exámenes de Laboratorio (HU-044):</strong>
+                                <ul class="mb-0">
+                                    <li th:each="ol : ${c.ordenesLaboratorio}"
+                                        th:text="${ol.examen + ' [' + ol.estado + ']: ' + (ol.resultado != null ? ol.resultado : 'Pendiente')}"></li>
+                                </ul>
+                            </div>
+
+                            <!-- Fórmulas -->
+                            <div th:if="${c.formulas != null and !c.formulas.isEmpty()}" class="mt-2 small">
+                                <strong class="text-success"><i class="bi bi-capsule me-1"></i>Fórmulas Médicas Emitidas:</strong>
+                                <ul class="mb-0">
+                                    <li th:each="fm : ${c.formulas}">
+                                        <span th:text="${fm.id + ' (' + fm.estado + ', vence ' + fm.vigenteHasta + '): '}"></span>
+                                        <span th:each="it : ${fm.items}" th:text="${it.nombre + ' ' + it.dosis + ' x' + it.cantidad + '; '}"></span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <p th:if="${#lists.isEmpty(historia.consultas)}" class="text-muted mb-0">Sin consultas registradas aún.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Carné de Vacunación -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="bi bi-shield-check text-success me-1"></i>Esquema de Vacunas Aplicadas (RN-01)
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-sm mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Vacuna</th>
+                            <th>Dosis</th>
+                            <th>Próxima</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="v : ${historia.vacunas}">
+                            <td th:text="${v.vacuna}">Vacuna</td>
+                            <td th:text="${'#' + v.dosis}">#1</td>
+                            <td class="fw-semibold text-primary" th:text="${v.proximaDosis != null ? v.proximaDosis : 'Completa'}"></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(historia.vacunas)}">
+                            <td colspan="3" class="text-center text-muted py-2">Sin vacunas registradas</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Hospitalizaciones -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-hospital text-danger me-1"></i>Estancias Hospitalarias
+                </div>
+                <div class="card-body">
+                    <div th:each="h : ${historia.hospitalizaciones}" class="border-bottom pb-2 mb-2 small">
+                        <div class="d-flex justify-content-between">
+                            <strong th:text="${'Cubículo ' + h.cubiculo}">C-01</strong>
+                            <span class="badge text-bg-info" th:text="${h.estado}">ACTIVA</span>
+                        </div>
+                        <div th:text="${h.motivo}">Motivo</div>
+                    </div>
+                    <p th:if="${#lists.isEmpty(historia.hospitalizaciones)}" class="text-muted small mb-0">Sin hospitalizaciones previas.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

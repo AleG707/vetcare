@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Mi Panel de Propietario</title>
+</head>
+<body>
+<div layout:fragment="contenido">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0"><i class="bi bi-house-heart text-primary me-2"></i>Portal del Propietario - Mis Mascotas (HU-071)</h4>
+        <a th:href="@{/portal/solicitar-cita}" class="btn btn-vc-primary">
+            <i class="bi bi-calendar-plus me-1"></i>Solicitar Nueva Cita (HU-024)
+        </a>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-6" th:each="m : ${panel.mascotas}">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="h5 fw-bold mb-0" th:text="${m.nombre}">Max</span>
+                        <span class="badge text-bg-info ms-2" th:text="${m.especie + ' - ' + m.raza}">Canino</span>
+                    </div>
+                    <span class="text-muted small" th:text="${m.codigo}">MASC-001</span>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2 small">
+                        <strong>Edad:</strong> <span th:text="${m.edadCalculada}"></span> |
+                        <strong>Peso:</strong> <span th:text="${m.pesoKg + ' kg'}"></span> |
+                        <strong>Sexo:</strong> <span th:text="${m.sexo}"></span>
+                    </p>
+                    <div th:if="${m.alergias != null and !m.alergias.isEmpty()}" class="mb-3">
+                        <span class="badge text-bg-danger" th:text="${'Alergias: ' + #strings.listJoin(m.alergias, ', ')}"></span>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a th:href="@{/portal/mascota/{id}/carne(id=${m.id})}" class="btn btn-sm btn-outline-success">
+                            <i class="bi bi-shield-check me-1"></i>Carné Vacunas (HU-039)
+                        </a>
+                        <a th:href="@{/portal/mascota/{id}/documentos(id=${m.id})}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-file-earmark-medical me-1"></i>Fórmulas y Exámenes (HU-050)
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">Mis Citas Programadas</div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Fecha / Hora</th>
+                    <th>Mascota</th>
+                    <th>Profesional / Servicio</th>
+                    <th>Motivo</th>
+                    <th>Estado</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${misCitas}">
+                    <td class="fw-semibold" th:text="${c.fecha + ' ' + c.hora}">2026-11-05 09:00</td>
+                    <td class="fw-bold" th:text="${c.mascotaNombre}">Max</td>
+                    <td th:text="${c.veterinarioNombre}">Dr. Vargas</td>
+                    <td th:text="${c.motivo}">Control</td>
+                    <td><span class="badge text-bg-info" th:text="${c.estado}">CONFIRMADA</span></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(misCitas)}">
+                    <td colspan="5" class="text-center text-muted py-3">No tienes citas registradas.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

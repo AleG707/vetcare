@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Pacientes Hospitalizados</title>
+</head>
+<body>
+<div layout:fragment="contenido">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0"><i class="bi bi-hospital text-danger me-2"></i>Pacientes Hospitalizados y Evoluciones (HU-048 / HU-049)</h4>
+        <span class="badge text-bg-secondary">Cubículos disponibles: C-01 a C-06</span>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6" th:each="h : ${hospitalizaciones}">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="badge text-bg-danger me-2" th:text="${'Cubículo ' + h.cubiculo}">C-01</span>
+                        <strong th:text="${h.mascotaNombre + ' (' + h.mascotaId + ')'}">Max</strong>
+                    </div>
+                    <span class="small text-muted" th:text="${'Ingreso: ' + h.fechaIngreso}">Fecha</span>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2"><strong>Motivo y Plan:</strong> <span th:text="${h.motivo}"></span></p>
+
+                    <h6 class="small fw-bold text-secondary">Evoluciones Registradas</h6>
+                    <div class="bg-light rounded p-2 mb-3 small" style="max-height: 150px; overflow-y: auto;">
+                        <div th:each="ev : ${h.evoluciones}" class="border-bottom pb-1 mb-1">
+                            <strong th:text="${ev.fecha + ' - ' + ev.responsableNombre + ':'}"></strong>
+                            <span th:text="${ev.observaciones + ' (Temp: ' + ev.temperatura + '°C, Med: ' + ev.medicamentosAdministrados + ')'}"></span>
+                        </div>
+                        <div th:if="${#lists.isEmpty(h.evoluciones)}" class="text-muted">Sin evoluciones registradas aún.</div>
+                    </div>
+
+                    <!-- Formulario Nueva Evolución -->
+                    <form th:action="@{/auxiliar/hospitalizados/{id}/evolucion(id=${h.id})}" method="post" class="row g-2 mb-3">
+                        <div class="col-md-3">
+                            <input type="number" step="0.1" name="temperatura" value="38.5" class="form-control form-control-sm" placeholder="Temp °C" required>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" name="medicamentosAdministrados" class="form-control form-control-sm" placeholder="Medicación aplicada">
+                        </div>
+                        <div class="col-md-5">
+                            <input type="text" name="observaciones" class="form-control form-control-sm" placeholder="Nota de evolución..." required>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-sm btn-vc-primary w-100">
+                                <i class="bi bi-plus-circle me-1"></i>Registrar Evolución (HU-048)
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Alta Hospitalaria (Veterinario / Admin) -->
+                    <form th:if="${rolActual == 'VETERINARIO' or rolActual == 'ADMINISTRADOR'}"
+                          th:action="@{/auxiliar/hospitalizados/{id}/alta(id=${h.id})}" method="post" class="row g-2 border-top pt-2">
+                        <div class="col-md-8">
+                            <input type="text" name="observacionesAlta" class="form-control form-control-sm" placeholder="Resumen e indicaciones de alta..." required>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-sm btn-outline-success w-100">Dar Alta (HU-049)</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12" th:if="${#lists.isEmpty(hospitalizaciones)}">
+            <div class="card">
+                <div class="card-body text-center text-muted py-4">
+                    Actualmente no hay mascotas con hospitalización activa. Todos los cubículos (C-01 a C-06) están libres.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

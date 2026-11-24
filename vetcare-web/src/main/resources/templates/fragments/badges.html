@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<span th:fragment="badgeEstadoCita(estado)">
+    <span th:if="${estado == 'PENDIENTE'}" class="badge text-bg-secondary">PENDIENTE</span>
+    <span th:if="${estado == 'CONFIRMADA'}" class="badge text-bg-primary">CONFIRMADA</span>
+    <span th:if="${estado == 'EN_ESPERA'}" class="badge text-bg-warning">EN ESPERA</span>
+    <span th:if="${estado == 'EN_ATENCION'}" class="badge text-bg-info">EN ATENCIÓN</span>
+    <span th:if="${estado == 'ATENDIDA'}" class="badge text-bg-success">ATENDIDA</span>
+    <span th:if="${estado == 'CANCELADA'}" class="badge text-bg-danger">CANCELADA</span>
+    <span th:if="${estado == 'NO_ASISTIO'}" class="badge text-bg-dark">NO ASISTIÓ</span>
+</span>
+
+<span th:fragment="badgeEstadoFactura(estado)">
+    <span th:if="${estado == 'PENDIENTE'}" class="badge text-bg-warning">PENDIENTE</span>
+    <span th:if="${estado == 'ABONADA'}" class="badge text-bg-info">ABONADA</span>
+    <span th:if="${estado == 'PAGADA'}" class="badge text-bg-success">PAGADA</span>
+    <span th:if="${estado == 'ANULADA'}" class="badge text-bg-danger">ANULADA</span>
+</span>
+</body>
+</html>
+

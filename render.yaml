@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: vetcare-app
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATOS_SEMILLA
+        value: "true"

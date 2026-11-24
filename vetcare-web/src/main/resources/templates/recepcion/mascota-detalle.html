@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Ficha de la Mascota</title>
+</head>
+<body>
+<div layout:fragment="contenido">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <a th:href="@{/recepcion/mascotas}" class="btn btn-sm btn-outline-secondary me-2">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+            <span class="h4 fw-bold mb-0" th:text="${mascota.nombre + ' (' + mascota.codigo + ')'}">Mascota</span>
+            <span class="badge text-bg-success ms-2" th:text="${mascota.estado}">ACTIVA</span>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:if="${rolActual == 'VETERINARIO' or rolActual == 'ADMINISTRADOR'}"
+               th:href="@{/veterinario/historia/{id}(id=${mascota.id})}" class="btn btn-sm btn-vc-primary">
+                <i class="bi bi-file-earmark-medical me-1"></i>Ver Historia Clínica
+            </a>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/modales :: alertaAlergias(${mascota.alergias})}"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">Editar Ficha de la Mascota (HU-012 / HU-016)</div>
+                <div class="card-body">
+                    <form th:action="@{/recepcion/mascotas/{id}/editar(id=${mascota.id})}" method="post">
+                        <input type="hidden" name="propietarioId" th:value="${mascota.propietarioId}">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Nombre</label>
+                                <input type="text" name="nombre" th:value="${mascota.nombre}" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Especie</label>
+                                <select name="especie" class="form-select" required>
+                                    <option value="Canino" th:selected="${mascota.especie == 'Canino'}">Canino</option>
+                                    <option value="Felino" th:selected="${mascota.especie == 'Felino'}">Felino</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Raza</label>
+                                <input type="text" name="raza" th:value="${mascota.raza}" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Sexo</label>
+                                <select name="sexo" class="form-select" required>
+                                    <option value="MACHO" th:selected="${mascota.sexo == 'MACHO'}">MACHO</option>
+                                    <option value="HEMBRA" th:selected="${mascota.sexo == 'HEMBRA'}">HEMBRA</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Fecha Nacimiento</label>
+                                <input type="date" name="fechaNacimiento" th:value="${mascota.fechaNacimiento}" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Peso (kg)</label>
+                                <input type="number" step="0.1" name="pesoKg" th:value="${mascota.pesoKg}" class="form-control" required>
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label text-danger fw-semibold">Alergias (separadas por coma - RN-02)</label>
+                                <input type="text" name="alergiasTexto"
+                                       th:value="${mascota.alergias != null ? #strings.listJoin(mascota.alergias, ', ') : ''}"
+                                       class="form-control">
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">Condiciones crónicas (separadas por coma)</label>
+                                <input type="text" name="condicionesTexto"
+                                       th:value="${mascota.condicionesCronicas != null ? #strings.listJoin(mascota.condicionesCronicas, ', ') : ''}"
+                                       class="form-control">
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-vc-primary w-100">Actualizar Ficha</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <!-- Transferencia de Propietario (HU-018) -->
+            <div class="card mb-4">
+                <div class="card-header">Transferir Propiedad de la Mascota (HU-018)</div>
+                <div class="card-body">
+                    <form th:action="@{/recepcion/mascotas/{id}/transferir(id=${mascota.id})}" method="post" class="row g-2">
+                        <div class="col-md-6">
+                            <label class="form-label">Nuevo Propietario</label>
+                            <select name="nuevoPropietarioId" class="form-select" required>
+                                <option th:each="p : ${todosPropietarios}" th:value="${p.id}"
+                                        th:selected="${p.id == mascota.propietarioId}"
+                                        th:text="${p.nombre + ' (' + p.id + ')'}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Motivo de transferencia</label>
+                            <input type="text" name="motivo" class="form-control" placeholder="Adopción / cesión" required>
+                        </div>
+                        <div class="col-12 mt-2">
+                            <button type="submit" class="btn btn-outline-primary btn-sm">Transferir Propietario</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Cambiar Estado (HU-017) -->
+            <div class="card">
+                <div class="card-header">Cambiar Estado de la Mascota (HU-017)</div>
+                <div class="card-body">
+                    <form th:action="@{/recepcion/mascotas/{id}/estado(id=${mascota.id})}" method="post" class="row g-2">
+                        <div class="col-md-5">
+                            <select name="estado" class="form-select" required>
+                                <option value="ACTIVA" th:selected="${mascota.estado == 'ACTIVA'}">ACTIVA</option>
+                                <option value="INACTIVA" th:selected="${mascota.estado == 'INACTIVA'}">INACTIVA</option>
+                                <option value="FALLECIDA" th:selected="${mascota.estado == 'FALLECIDA'}">FALLECIDA</option>
+                            </select>
+                        </div>
+                        <div class="col-md-7">
+                            <input type="text" name="motivo" class="form-control" placeholder="Observación o motivo">
+                        </div>
+                        <div class="col-12 mt-2">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Actualizar Estado</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

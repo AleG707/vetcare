@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Despacho de Fórmulas Médicas</title>
+</head>
+<body>
+<div layout:fragment="contenido">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0"><i class="bi bi-Prescription2 text-primary me-2"></i>Despacho de Fórmulas Médicas (HU-053 / RN-02 / RN-04 FEFO)</h4>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">Fórmulas Médicas Emitidas</div>
+                <div class="card-body">
+                    <div th:each="f : ${formulas}" class="border rounded p-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <strong th:text="${f.formulaId + ' - ' + f.mascotaNombre}">FORM-001</strong>
+                                <span class="badge ms-2"
+                                      th:classappend="${f.vigente ? 'text-bg-success' : 'text-bg-secondary'}"
+                                      th:text="${f.estado}">VIGENTE</span>
+                            </div>
+                            <span class="small text-muted" th:text="${'Vence: ' + f.vigenteHasta}">2026-12-05</span>
+                        </div>
+                        <ul class="small mb-2">
+                            <li th:each="it : ${f.items}"
+                                th:text="${it.nombre + ' (' + it.medicamentoId + ') - Formulado: ' + it.cantidad + ', Despachado: ' + it.cantidadDespachada}"></li>
+                        </ul>
+                        <form th:if="${f.vigente}" th:action="@{/farmacia/despachar}" method="post">
+                            <input type="hidden" name="formulaId" th:value="${f.formulaId}">
+                            <button type="submit" class="btn btn-sm btn-vc-primary w-100">
+                                <i class="bi bi-check2-circle me-1"></i>Despachar Pendientes (Descuento FEFO Automático)
+                            </button>
+                        </form>
+                    </div>
+                    <p th:if="${#lists.isEmpty(formulas)}" class="text-muted mb-0">No hay fórmulas médicas registradas.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">Historial de Despachos Realizados</div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>ID Despacho</th>
+                            <th>Fórmula</th>
+                            <th>Mascota</th>
+                            <th>Total</th>
+                            <th>Facturado</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="d : ${despachos}">
+                            <td class="fw-semibold" th:text="${d.id}">DESP-01</td>
+                            <td th:text="${d.formulaId}">FORM-001</td>
+                            <td th:text="${d.mascotaNombre}">Max</td>
+                            <td class="fw-bold" th:text="${'$ ' + d.total}">$ 45000</td>
+                            <td>
+                                <span th:if="${d.facturado}" class="badge text-bg-success">SÍ</span>
+                                <span th:unless="${d.facturado}" class="badge text-bg-warning">PENDIENTE</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(despachos)}">
+                            <td colspan="5" class="text-center text-muted py-3">Sin despachos realizados aún.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

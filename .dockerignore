@@ -1,0 +1,12 @@
+.git
+.gitignore
+.env
+*.env.local
+**/target/
+.idea
+.vscode
+.settings
+.classpath
+.project
+*.md
+docs/

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Facturación Consolidada</title>
+</head>
+<body>
+<div layout:fragment="contenido">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0"><i class="bi bi-receipt-cutoff text-success me-2"></i>Emitir Factura Consolidada (HU-061)</h4>
+        <a th:href="@{/caja/facturas}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-journal-text me-1"></i>Ver Historial de Facturas
+        </a>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" th:action="@{/caja/facturar}" class="row g-2 align-items-end">
+                <div class="col-md-8">
+                    <label class="form-label fw-semibold">Seleccionar Paciente para Consolidar Servicios Pendientes</label>
+                    <select name="mascotaId" class="form-select" onchange="this.form.submit()">
+                        <option th:each="m : ${mascotas}" th:value="${m.id}"
+                                th:selected="${mascotaId == m.id}"
+                                th:text="${m.nombre + ' (' + m.codigo + ') - Propietario: ' + (m.propietarioNombre != null ? m.propietarioNombre : m.propietarioId)}"></option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-vc-primary w-100">
+                        <i class="bi bi-arrow-repeat me-1"></i>Consultar Ítems Pendientes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Ítems Clínicos, Farmacia y Peluquería Pendientes de Facturar</span>
+            <span class="badge text-bg-info" th:if="${mascotaSeleccionada != null}"
+                  th:text="${mascotaSeleccionada.nombre + ' - ' + mascotaSeleccionada.propietarioNombre}">Paciente</span>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive mb-3">
+                <table class="table table-bordered align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Referencia</th>
+                        <th>Servicio</th>
+                        <th>Descripción</th>
+                        <th>Cantidad</th>
+                        <th>Valor Unitario</th>
+                        <th>IVA</th>
+                        <th>Subtotal</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="it : ${itemsPendientes}">
+                        <td class="fw-semibold" th:text="${it.referenciaId}">CONS-001</td>
+                        <td><span class="badge text-bg-light border" th:text="${it.tipo}">CONSULTA</span></td>
+                        <td th:text="${it.descripcion}">Consulta veterinaria</td>
+                        <td th:text="${it.cantidad}">1</td>
+                        <td th:text="${'$ ' + it.valorUnitario}">$ 60000</td>
+                        <td th:text="${'$ ' + it.iva}">$ 0</td>
+                        <td class="fw-bold" th:text="${'$ ' + it.subtotal}">$ 60000</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(itemsPendientes)}">
+                        <td colspan="7" class="text-center text-muted py-4">
+                            Esta mascota no tiene servicios ni despachos pendientes de facturar en este momento.
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <form th:if="${!#lists.isEmpty(itemsPendientes)}" th:action="@{/caja/facturar}" method="post" class="row g-3 align-items-end">
+                <input type="hidden" name="mascotaId" th:value="${mascotaId}">
+                <div class="col-md-4">
+                    <label class="form-label">Descuento % (CAJERO máx. 20%, ADMIN hasta 100% - HU-063)</label>
+                    <input type="number" step="0.5" min="0" max="100" name="descuentoPct" value="0" class="form-control">
+                </div>
+                <div class="col-md-8">
+                    <button type="submit" class="btn btn-vc-primary w-100 py-2 fw-semibold">
+                        <i class="bi bi-check2-all me-1"></i>Generar Factura Consolidada y Marcar Ítems como Facturados
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

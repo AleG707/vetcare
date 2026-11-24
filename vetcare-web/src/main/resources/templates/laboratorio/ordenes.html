@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Órdenes de Laboratorio</title>
+</head>
+<body>
+<div layout:fragment="contenido">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0"><i class="bi bi-eyedropper text-warning me-2"></i>Órdenes de Laboratorio Clínico (HU-042 / HU-043)</h4>
+        <form method="get" th:action="@{/laboratorio/ordenes}" class="d-flex gap-2">
+            <select name="estado" class="form-select form-select-sm">
+                <option value="">-- Todas las órdenes --</option>
+                <option value="PENDIENTE" th:selected="${estado == 'PENDIENTE'}">PENDIENTE</option>
+                <option value="COMPLETADA" th:selected="${estado == 'COMPLETADA'}">COMPLETADA</option>
+            </select>
+            <button type="submit" class="btn btn-sm btn-vc-primary">Filtrar</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>ID Orden</th>
+                    <th>Mascota</th>
+                    <th>Examen Solicitado</th>
+                    <th>Prioridad</th>
+                    <th>Estado</th>
+                    <th>Resultado / Registrar Hallazgos</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="o : ${ordenes}">
+                    <td class="fw-semibold" th:text="${o.id}">LAB-001</td>
+                    <td class="fw-bold" th:text="${o.mascotaNombre + ' (' + o.mascotaId + ')'}">Max</td>
+                    <td th:text="${o.examen}">Hemograma</td>
+                    <td>
+                        <span class="badge" th:classappend="${o.prioridad == 'URGENTE' ? 'text-bg-danger' : 'text-bg-secondary'}"
+                              th:text="${o.prioridad}">URGENTE</span>
+                    </td>
+                    <td>
+                        <span class="badge" th:classappend="${o.estado == 'COMPLETADA' ? 'text-bg-success' : 'text-bg-warning'}"
+                              th:text="${o.estado}">PENDIENTE</span>
+                    </td>
+                    <td>
+                        <div th:if="${o.estado == 'COMPLETADA'}">
+                            <span th:text="${o.resultado}">Resultado</span>
+                            <small class="text-muted d-block" th:text="${'Por: ' + o.responsable + ' (' + o.fechaResultado + ')'}"></small>
+                        </div>
+                        <form th:if="${o.estado != 'COMPLETADA'}"
+                              th:action="@{/laboratorio/ordenes/{id}/resultado(id=${o.id})}" method="post" class="d-flex gap-2">
+                            <input type="text" name="resultado" class="form-control form-control-sm"
+                                   placeholder="Ingresar resultado analítico (HU-043)..." required>
+                            <button type="submit" class="btn btn-sm btn-vc-primary">Completar</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(ordenes)}">
+                    <td colspan="6" class="text-center text-muted py-4">No hay órdenes de laboratorio registradas.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

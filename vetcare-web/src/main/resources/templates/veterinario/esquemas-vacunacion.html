@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Esquemas de Vacunación</title>
+</head>
+<body>
+<div layout:fragment="contenido">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0"><i class="bi bi-shield-plus text-success me-2"></i>Esquemas de Vacunación por Especie (HU-036 / RN-01)</h4>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-header">Definir Esquema de Vacunación</div>
+                <div class="card-body">
+                    <form th:action="@{/veterinario/esquemas-vacunacion}" method="post" class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Especie</label>
+                            <select name="especie" class="form-select" required>
+                                <option value="Canino">Canino</option>
+                                <option value="Felino">Felino</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Nombre de la Vacuna</label>
+                            <input type="text" name="vacuna" class="form-control" placeholder="Ej: Bordetella / Tos de perreras" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Número total de dosis</label>
+                            <input type="number" name="numeroDosis" value="2" min="1" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Intervalo entre dosis (días)</label>
+                            <input type="number" name="intervaloDias" value="21" min="1" class="form-control" required>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-vc-primary w-100">Guardar Esquema (RN-01)</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-header">Esquemas Configurados</div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Especie</th>
+                            <th>Vacuna</th>
+                            <th>Total Dosis</th>
+                            <th>Intervalo entre Dosis</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="e : ${esquemas}">
+                            <td><span class="badge text-bg-info" th:text="${e.especie}">Canino</span></td>
+                            <td class="fw-semibold" th:text="${e.vacuna}">Séxtuple Canina</td>
+                            <td th:text="${e.numeroDosis + ' dosis'}">3 dosis</td>
+                            <td th:text="${'Cada ' + e.intervaloDias + ' días'}">Cada 21 días</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

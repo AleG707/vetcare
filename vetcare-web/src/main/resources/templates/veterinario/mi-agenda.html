@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Mi Agenda Clínica</title>
+</head>
+<body>
+<div layout:fragment="contenido">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0"><i class="bi bi-clipboard2-pulse text-success me-2"></i>Mi Agenda del Día (HU-027 / HU-031)</h4>
+        <form method="get" th:action="@{/veterinario/mi-agenda}" class="d-flex gap-2">
+            <input type="date" name="fecha" th:value="${fecha}" class="form-control form-control-sm">
+            <button type="submit" class="btn btn-sm btn-vc-primary">Consultar</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Hora</th>
+                    <th>Paciente</th>
+                    <th>Propietario</th>
+                    <th>Tipo / Motivo</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones Clínicas</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${citas}">
+                    <td class="fw-bold" th:text="${c.hora}">09:00</td>
+                    <td>
+                        <div class="fw-bold" th:text="${c.mascotaNombre}">Max</div>
+                        <small class="text-muted" th:text="${c.mascotaCodigo}">MASC-001</small>
+                    </td>
+                    <td th:text="${c.propietarioNombre}">María Gómez</td>
+                    <td>
+                        <span class="badge text-bg-light border" th:text="${c.tipo}">CONSULTA_GENERAL</span>
+                        <div class="small text-muted" th:text="${c.motivo}">Motivo</div>
+                    </td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${c.estado == 'EN_ESPERA' ? 'text-bg-warning' : (c.estado == 'EN_ATENCION' ? 'text-bg-info' : (c.estado == 'ATENDIDA' ? 'text-bg-success' : 'text-bg-primary'))}"
+                              th:text="${c.estado}">EN_ESPERA</span>
+                    </td>
+                    <td class="text-end">
+                        <a th:if="${c.estado != 'CANCELADA'}"
+                           th:href="@{/veterinario/atender/{id}(id=${c.id})}"
+                           class="btn btn-sm btn-vc-primary">
+                            <i class="bi bi-stethoscope me-1"></i>Atender Paciente
+                        </a>
+                        <a th:href="@{/veterinario/historia/{id}(id=${c.mascotaId})}"
+                           class="btn btn-sm btn-outline-dark ms-1">
+                            <i class="bi bi-clock-history me-1"></i>Historia Clínica
+                        </a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(citas)}">
+                    <td colspan="6" class="text-center text-muted py-4">No tienes citas programadas para esta fecha.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

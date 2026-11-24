@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Inventario de Farmacia</title>
+</head>
+<body>
+<div layout:fragment="contenido">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0"><i class="bi bi-capsule text-danger me-2"></i>Catálogo e Inventario de Farmacia (RN-04)</h4>
+        <button class="btn btn-vc-primary" data-bs-toggle="modal" data-bs-target="#modalNuevoMedicamento">
+            <i class="bi bi-plus-circle me-1"></i>Nuevo Medicamento (HU-051)
+        </button>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body py-2">
+            <form method="get" th:action="@{/farmacia/inventario}" class="row g-2 align-items-center">
+                <div class="col-md-9">
+                    <input type="text" name="q" th:value="${q}" class="form-control"
+                           placeholder="Buscar por código, nombre o presentación...">
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-vc-primary">Buscar</button>
+                    <a th:href="@{/farmacia/inventario}" class="btn btn-outline-secondary">Limpiar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Código</th>
+                    <th>Medicamento / Insumo</th>
+                    <th>Presentación</th>
+                    <th>Precio Unit.</th>
+                    <th>Stock Total</th>
+                    <th>Stock Mínimo</th>
+                    <th>Estado Stock</th>
+                    <th class="text-end">Lotes y Kardex</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="m : ${medicamentos}">
+                    <td class="fw-semibold" th:text="${m.codigo}">MED-001</td>
+                    <td class="fw-bold" th:text="${m.nombre}">Amoxicilina</td>
+                    <td th:text="${m.presentacion}">Tabletas 250 mg</td>
+                    <td th:text="${'$ ' + m.precio}">$ 18000</td>
+                    <td class="fw-bold" th:text="${m.stockTotal}">45</td>
+                    <td th:text="${m.stockMinimo}">10</td>
+                    <td>
+                        <span th:if="${m.alertaStock}" class="badge text-bg-danger">BAJO MÍNIMO (RN-04)</span>
+                        <span th:unless="${m.alertaStock}" class="badge text-bg-success">ÓPTIMO</span>
+                    </td>
+                    <td class="text-end">
+                        <a th:href="@{/farmacia/kardex/{id}(id=${m.id})}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-boxes me-1"></i>Lotes y Kardex
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal Nuevo Medicamento -->
+    <div class="modal fade" id="modalNuevoMedicamento" tabindex="-1">
+        <div class="modal-dialog">
+            <form th:action="@{/farmacia/medicamentos}" method="post" class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Registrar Medicamento o Insumo (HU-051)</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label class="form-label">Código</label>
+                            <input type="text" name="codigo" class="form-control" placeholder="MED-006" required>
+                        </div>
+                        <div class="col-md-7">
+                            <label class="form-label">Nombre Comercial / Genérico</label>
+                            <input type="text" name="nombre" class="form-control" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Presentación</label>
+                            <input type="text" name="presentacion" class="form-control" placeholder="Frasco 50 ml / Caja x 10 tab" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Precio Unitario ($)</label>
+                            <input type="number" step="100" min="0" name="precio" value="15000" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Stock Mínimo (Alerta RN-04)</label>
+                            <input type="number" min="1" name="stockMinimo" value="10" class="form-control" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-vc-primary">Guardar Medicamento</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Mi Perfil</title>
+</head>
+<body>
+<div layout:fragment="contenido">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="bi bi-person-badge me-2"></i>Información del Usuario Autenticado
+                </div>
+                <div class="card-body" th:if="${usuarioActual != null}">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">ID Usuario:</dt>
+                        <dd class="col-sm-8" th:text="${usuarioActual.usuarioId}">U-01</dd>
+                        <dt class="col-sm-4">Nombre:</dt>
+                        <dd class="col-sm-8 fw-semibold" th:text="${usuarioActual.nombre}">Nombre</dd>
+                        <dt class="col-sm-4">Correo:</dt>
+                        <dd class="col-sm-8" th:text="${usuarioActual.correo}">correo@vetcare.com</dd>
+                        <dt class="col-sm-4">Rol:</dt>
+                        <dd class="col-sm-8"><span class="badge text-bg-info" th:text="${usuarioActual.rol}">ROL</span></dd>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-key me-2"></i>Cambiar Contraseña (HU-003)
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/perfil/password}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Contraseña actual</label>
+                            <input type="password" name="passwordActual" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nueva contraseña (mínimo 8 caracteres)</label>
+                            <input type="password" name="passwordNueva" class="form-control" minlength="8" required>
+                        </div>
+                        <button type="submit" class="btn btn-vc-primary">
+                            <i class="bi bi-check2-circle me-1"></i>Actualizar Contraseña
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

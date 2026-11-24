@@ -1,0 +1,40 @@
+spring:
+  config:
+    import: "optional:file:../.env[.properties],optional:file:./.env[.properties]"
+  application:
+    name: ms-historia-clinica
+  mongodb:
+    uri: ${MONGODB_URI}
+    database: vetcare_historia
+  data:
+    mongodb:
+      uri: ${MONGODB_URI}
+      database: vetcare_historia
+      auto-index-creation: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+server:
+  port: ${PORT:8083}
+jwt:
+  secret: ${JWT_SECRET}
+  expiracion-minutos: 480
+services:
+  pacientes.url: ${PACIENTES_URL:http://localhost:8081}
+  agenda.url: ${AGENDA_URL:http://localhost:8082}
+  historia.url: ${HISTORIA_URL:http://localhost:8083}
+  farmacia.url: ${FARMACIA_URL:http://localhost:8084}
+  facturacion.url: ${FACTURACION_URL:http://localhost:8085}
+app:
+  descripcion: "Microservicio de Historia Clínica, Consultas, Vacunación (RN-01), Laboratorio, Fórmulas (RN-02) y Hospitalización (HU-031 a HU-050)"
+  datos-semilla: ${DATOS_SEMILLA:true}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
