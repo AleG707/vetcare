@@ -37,26 +37,26 @@ COPY --from=builder /app/ms-farmacia/target/ms-farmacia-1.jar ./ms-farmacia.jar
 COPY --from=builder /app/ms-facturacion/target/ms-facturacion-1.jar ./ms-facturacion.jar
 COPY --from=builder /app/vetcare-web/target/vetcare-web-1.jar ./vetcare-web.jar
 
-# Script de arranque:
-# - Si APP_MODULE está definido (ej. ms-pacientes o vetcare-web), inicia solo ese módulo en $PORT.
-# - Si APP_MODULE no está definido (o es ALL), inicia los 5 microservicios en 8081..8085 y vetcare-web en $PORT.
+# Script de arranque - FIX v2:
+# (1) RENDER_PORT se guarda ANTES de cualquier asignacion de PORT para los microservicios
+# (2) vetcare-web arranca INMEDIATAMENTE (sin sleep) para que Render detecte el puerto
+# (3) Microservicios usan -Dserver.port en lugar de PORT=NNNN para no pisar la variable
 RUN printf '#!/bin/sh\n\
 set -e\n\
-JVM_OPTS="-XX:+UseSerialGC -Xms32m -Xmx64m -Xss256k -XX:TieredStopAtLevel=1"\n\
+RENDER_PORT="${PORT:-8080}"\n\
+JVM_OPTS="-XX:+UseSerialGC -Xms48m -Xmx96m -Xss256k -XX:TieredStopAtLevel=1"\n\
 if [ -n "$APP_MODULE" ] && [ "$APP_MODULE" != "ALL" ]; then\n\
-  echo "Iniciando módulo individual: $APP_MODULE en puerto ${PORT:-8080}"\n\
-  exec java $JVM_OPTS -Dserver.port=${PORT:-8080} -jar "/app/${APP_MODULE}.jar"\n\
+  echo "Iniciando modulo individual: $APP_MODULE en puerto $RENDER_PORT"\n\
+  exec java $JVM_OPTS -Dserver.port=$RENDER_PORT -jar "/app/${APP_MODULE}.jar"\n\
 else\n\
-  echo "Iniciando ecosistema completo VetCare (5 microservicios + vetcare-web)..."\n\
-  PORT=8081 java $JVM_OPTS -jar /app/ms-pacientes.jar &\n\
-  sleep 4\n\
-  PORT=8082 java $JVM_OPTS -jar /app/ms-agenda.jar &\n\
-  PORT=8083 java $JVM_OPTS -jar /app/ms-historia-clinica.jar &\n\
-  PORT=8084 java $JVM_OPTS -jar /app/ms-farmacia.jar &\n\
-  PORT=8085 java $JVM_OPTS -jar /app/ms-facturacion.jar &\n\
-  sleep 6\n\
-  echo "Iniciando vetcare-web en puerto ${PORT:-8080}..."\n\
-  exec java $JVM_OPTS -Dserver.port=${PORT:-8080} -jar /app/vetcare-web.jar\n\
+  echo "Iniciando microservicios VetCare en background (8081-8085)..."\n\
+  java $JVM_OPTS -Dserver.port=8081 -jar /app/ms-pacientes.jar &\n\
+  java $JVM_OPTS -Dserver.port=8082 -jar /app/ms-agenda.jar &\n\
+  java $JVM_OPTS -Dserver.port=8083 -jar /app/ms-historia-clinica.jar &\n\
+  java $JVM_OPTS -Dserver.port=8084 -jar /app/ms-farmacia.jar &\n\
+  java $JVM_OPTS -Dserver.port=8085 -jar /app/ms-facturacion.jar &\n\
+  echo "Iniciando vetcare-web en puerto $RENDER_PORT (arranque inmediato)..."\n\
+  exec java $JVM_OPTS -Dserver.port=$RENDER_PORT -jar /app/vetcare-web.jar\n\
 fi\n' > /app/entrypoint.sh && chmod +x /app/entrypoint.sh
 
 EXPOSE 8080
